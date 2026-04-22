@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | SkillBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3a0ca3;
+        --accent-color: #4895ef;
+        --light-color: #f8f9fa;
+        --dark-color: #212529;
+        --success-color: #4cc9f0;
+        --warning-color: #f8961e;
+        --danger-color: #f72585;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        --gradient-accent: linear-gradient(135deg, var(--accent-color), var(--success-color));
+        --glass-effect: rgba(255, 255, 255, 0.08);
+        --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: var(--dark-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* شريط القائمة العلوي الجديد */
+    .top-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: white;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .top-navbar .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .top-navbar .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    .top-navbar .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .top-navbar .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 2px solid var(--primary-color);
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+        background: url('https://images.unsplash.com/photo-1518655048521-f130df041f66?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+        background-size: cover;
+        padding-top: 60px; /* لتعويض ارتفاع الشريط العلوي */
+    }
+
+    /* الشريط الجانبي الفاخر */
+   .dashboard-sidebar {
+    width: 300px;
+    background: linear-gradient(135deg, rgba(58, 12, 163, 0.9) 0%, rgba(67, 97, 238, 0.9) 100%);
+    color: white;
+    padding: 2rem 1.5rem;
+    position: fixed;
+    height: calc(100vh - 60px);
+    top: 60px;
+    left: 0; /* تغيير من right إلى left */
+    transition: var(--transition);
+    z-index: 100;
+    box-shadow: 10px 0 50px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(15px);
+    border-right: var(--glass-border);
+    overflow-y: auto;
+}
+
+    .sidebar-profile {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-profile::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        transform: rotate(30deg);
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        margin: 0 auto 1.2rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+        position: relative;
+        z-index: 1;
+    }
+
+    .avatar:hover {
+        transform: scale(1.1) rotate(5deg);
+        border-color: white;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar-nav ul {
+        list-style: none;
+    }
+
+    .sidebar-nav li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+    }
+
+    .sidebar-nav li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent-color);
+        border-radius: 0 5px 5px 0;
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .sidebar-nav li:hover::before {
+        opacity: 1;
+    }
+
+    .sidebar-nav a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-weight: 500;
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        border: var(--glass-border);
+    }
+
+    .sidebar-nav a:hover, .sidebar-nav .active a {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateX(10px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-nav i {
+        margin-left: 10px;
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    /* المحتوى الرئيسي الفاخر */
+   .dashboard-main {
+    margin-left: 300px; /* تغيير من margin-right إلى margin-left */
+    padding: 2rem;
+    background-color: #f5f7fa;
+    min-height: 100vh;
+    margin-top: 60px;
+}
+.dashboard-container {
+    display: flex;
+    /* إزالة هذا السطر */
+    /* flex-direction: row-reverse; */
+}
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: var(--dark-color);
+        font-weight: 700;
+        position: relative;
+        display: inline-block;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .dashboard-header h1::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--gradient-primary);
+        border-radius: 4px;
+    }
+
+    .welcome-message {
+        color: #6c757d;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    /* بطاقات الإحصائيات الفاخرة */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        border: none;
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--gradient-accent);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        background: white;
+    }
+
+    .stat-card h3 {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .stat-card p {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0;
+        position: relative;
+    }
+
+    /* الأقسام الفاخرة */
+    .dashboard-section {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        margin-bottom: 3rem;
+        border: none;
+        transition: var(--transition);
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .dashboard-section:hover {
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        background: white;
+    }
+
+    .dashboard-section h2 {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--secondary-color);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .dashboard-section h2 i {
+        margin-left: 12px;
+        color: var(--accent-color);
+    }
+
+    /* قوائم التطبيقات والوظائف الفاخرة */
+    .applications-list, .jobs-list {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .application-card, .job-card {
+        padding: 1.8rem;
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+        background: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .application-card::before, .job-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: transparent;
+        transition: var(--transition);
+    }
+
+    .application-card:hover::before, .job-card:hover::before {
+        background: var(--gradient-accent);
+    }
+
+    .application-card:hover, .job-card:hover {
+        border-color: rgba(67, 97, 238, 0.2);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.1);
+        transform: translateY(-5px);
+    }
+
+    .application-card h3, .job-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.8rem;
+        color: var(--dark-color);
+        font-weight: 600;
+    }
+
+    .application-card p, .job-card p {
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    .application-meta, .job-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        margin-top: 1.5rem;
+    }
+
+    .status {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .status.pending {
+        background-color: rgba(248, 150, 30, 0.1);
+        color: #f8961e;
+    }
+
+    .status.accepted {
+        background-color: rgba(76, 201, 240, 0.1);
+        color: #4cc9f0;
+    }
+
+    .status.rejected {
+        background-color: rgba(247, 37, 133, 0.1);
+        color: #f72585;
+    }
+
+    .date {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .budget {
+        font-weight: bold;
+        color: var(--primary-color);
+        font-size: 1.2rem;
+    }
+
+    .skills {
+        background-color: rgba(67, 97, 238, 0.1);
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    /* الأزرار الفاخرة */
+    .btn-primary, .btn-small {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.9rem 1.8rem;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-small {
+        background-color: white;
+        color: var(--primary-color);
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        font-size: 0.9rem;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .btn-small:hover {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    /* رسائل التنبيه الفاخرة */
+    .alert {
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        display: none;
+        font-weight: 500;
+        box-shadow: var(--box-shadow);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(5px);
+    }
+
+    .alert::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+    }
+
+    .alert-success {
+        background-color: rgba(76, 201, 240, 0.15);
+        color: #155724;
+    }
+
+    .alert-success::before {
+        background-color: #4cc9f0;
+    }
+
+    .alert-error {
+        background-color: rgba(247, 37, 133, 0.15);
+        color: #721c24;
+    }
+
+    .alert-error::before {
+        background-color: #f72585;
+    }
+
+    /* تحميل مؤقت فاخر */
+    .loading {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 4px solid rgba(67, 97, 238, 0.2);
+        border-radius: 50%;
+        border-top-color: var(--primary-color);
+        animation: spin 1s ease-in-out infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* تأثيرات إضافية فاخرة */
+    .pulse {
+        animation: pulse 2s infinite;
+        position: relative;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.5); }
+        70% { box-shadow: 0 0 0 15px rgba(67, 97, 238, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+    }
+
+    /* تأثيرات دخول العناصر */
+    [data-aos] {
+        opacity: 0;
+        transition-property: opacity, transform;
+    }
+
+    [data-aos="fade-up"] {
+        transform: translateY(30px);
+    }
+
+    [data-aos="fade-up"].aos-animate {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* التكيف مع الشاشات الصغيرة */
+    @media (max-width: 1200px) {
+    .dashboard-sidebar {
+        transform: translateX(-100%); /* يبقى كما هو */
+    }
+
+        .dashboard-sidebar.active {
+            transform: translateX(0);
+        }
+
+       .dashboard-main {
+        margin-left: 0; /* تغيير من margin-right إلى margin-left */
+    }
+
+        
+        .top-navbar .mobile-menu-btn {
+            display: block;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+        
+        .dashboard-section {
+            padding: 1.5rem;
+        }
+        
+        .top-navbar {
+            padding: 0 1rem;
+        }
+    }
+
+    /* تأثيرات خاصة */
+    .glow {
+        animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 10px rgba(67, 97, 238, 0.5);
+        }
+        to {
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.8);
+        }
+    }
+
+    .floating {
+        animation: floating 6s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    </style>
+</head>
+<body>
+    <!-- شريط القائمة العلوي الجديد -->
+    <nav class="top-navbar">
+        <div class="logo">SkillBridge</div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="user-menu">
+            <div class="user-avatar" id="topUserAvatar"></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-profile">
+                <div class="avatar floating" id="userAvatar"></div>
+                <h3 id="userName">Loading...</h3>
+                <p id="userTitle"></p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="applications.html"><i class="fas fa-file-alt"></i> My Applications</a></li>
+                    <li><a href="deliver-project.html"><i class="fas fa-paper-plane"></i> Deliver Project</a></li>
+                    <li><a href="profile.html"><i class="fas fa-user-edit"></i> Edit Profile</a></li>
+                    <li><a href="pricing.html"><i class="fas fa-crown"></i> Upgrade Plan</a></li>
+                    <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <main class="dashboard-main">
+            <div id="alertMessage" class="alert" style="display: none;"></div>
+            
+            <header class="dashboard-header">
+                <div>
+                    <h1>Welcome to Your Dashboard</h1>
+                    <p class="welcome-message">Here's what's happening with your freelancing today</p>
+                </div>
+                <div class="header-actions">
+                    <a href="listings.html" class="btn-primary pulse"><i class="fas fa-search"></i> Browse Jobs</a>
+                </div>
+            </header>
+            
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <h3>Applications Sent</h3>
+                    <p id="applicationsCount"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <h3>Active Projects</h3>
+                    <p id="activeProjectsCount"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <h3>Profile Views</h3>
+                    <p id="profileViews"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                    <h3>Earnings</h3>
+                    <p id="earnings"><span class="loading"></span></p>
+                </div>
+            </div>
+           
+            <section class="dashboard-section" data-aos="fade-up">
+                <h2><i class="fas fa-file-import"></i> Recent Applications</h2>
+                <div class="applications-list" id="recentApplications">
+                    <p>Loading applications...</p>
+                </div>
+            </section>
+            
+            <section class="dashboard-section" data-aos="fade-up">
+                <h2><i class="fas fa-bullseye"></i> Recommended Jobs</h2>
+                <div class="jobs-list" id="recommendedJobs">
+                    <p>Loading recommended jobs...</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.firebasestorage.app",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c",
+            measurementId: "G-NLEPNN9FE9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // DOM elements
+        const userNameEl = document.getElementById('userName');
+        const userTitleEl = document.getElementById('userTitle');
+        const userAvatarEl = document.getElementById('userAvatar');
+        const topUserAvatarEl = document.getElementById('topUserAvatar');
+        const applicationsCountEl = document.getElementById('applicationsCount');
+        const activeProjectsCountEl = document.getElementById('activeProjectsCount');
+        const profileViewsEl = document.getElementById('profileViews');
+        const earningsEl = document.getElementById('earnings');
+        const recentApplicationsEl = document.getElementById('recentApplications');
+        const recommendedJobsEl = document.getElementById('recommendedJobs');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const alertMessageEl = document.getElementById('alertMessage');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.querySelector('.dashboard-sidebar');
+
+        // Toggle mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Check authentication state
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                // Load user data from Firestore
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists || userDoc.data().role !== 'freelancer') {
+                    showAlert('You are not authorized to access this page', 'error');
+                    setTimeout(() => window.location.href = 'login.html', 3000);
+                    return;
+                }
+                
+                const userData = userDoc.data();
+                
+                // Display user info
+                userNameEl.textContent = userData.displayName || 'Freelancer';
+                userTitleEl.textContent = userData.specialty || 'General Freelancer';
+                const avatarUrl = userData.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+                userAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                topUserAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                
+                // Load dashboard data
+                await loadStats(user.uid);
+                await loadRecentApplications(user.uid);
+                await loadRecommendedJobs(userData.skills || []);
+                
+                // Animate elements
+                animateElements();
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showAlert('Error loading dashboard data', 'error');
+            }
+        });
+
+        // Load dashboard statistics
+        async function loadStats(userId) {
+            try {
+                // Applications count
+                const appsSnapshot = await db.collection('applications')
+                    .where('freelancerId', '==', userId)
+                    .get();
+                applicationsCountEl.innerHTML = `<span class="count-up" data-target="${appsSnapshot.size}">0</span>`;
+                
+                // Active projects count
+                const projectsSnapshot = await db.collection('projects')
+                    .where('freelancerId', '==', userId)
+                    .where('status', '==', 'active')
+                    .get();
+                activeProjectsCountEl.innerHTML = `<span class="count-up" data-target="${projectsSnapshot.size}">0</span>`;
+                
+                // Profile views
+                const profileDoc = await db.collection('profileViews').doc(userId).get();
+                const profileViews = profileDoc.exists ? profileDoc.data().count || 0 : 0;
+                profileViewsEl.innerHTML = `<span class="count-up" data-target="${profileViews}">0</span>`;
+                
+                // Earnings
+                const earningsDoc = await db.collection('earnings').doc(userId).get();
+                if (earningsDoc.exists) {
+                    const earningsData = earningsDoc.data();
+                    earningsEl.innerHTML = `$<span class="count-up" data-target="${earningsData.total || 0}">0</span>`;
+                } else {
+                    earningsEl.innerHTML = '$<span class="count-up" data-target="0">0</span>';
+                }
+                
+                // Animate counting numbers
+                animateCounters();
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showAlert('Error loading statistics', 'error');
+            }
+        }
+
+        // Load recent applications
+        async function loadRecentApplications(userId) {
+            try {
+                recentApplicationsEl.innerHTML = '<div class="loading-spinner"><span class="loading"></span></div>';
+                
+                const appsSnapshot = await db.collection('applications')
+                    .where('freelancerId', '==', userId)
+                    .orderBy('appliedAt', 'desc')
+                    .limit(3)
+                    .get();
+                
+                if (appsSnapshot.empty) {
+                    recentApplicationsEl.innerHTML = '<div class="empty-state"><i class="fas fa-file-alt"></i><p>No recent applications</p></div>';
+                    return;
+                }
+                
+                // Get job details for each application
+                const jobIds = appsSnapshot.docs.map(doc => doc.data().jobId);
+                const jobsSnapshot = await db.collection('jobs')
+                    .where(firebase.firestore.FieldPath.documentId(), 'in', jobIds)
+                    .get();
+                
+                const jobsData = {};
+                jobsSnapshot.forEach(doc => {
+                    jobsData[doc.id] = doc.data();
+                });
+                
+                recentApplicationsEl.innerHTML = '';
+                appsSnapshot.forEach(doc => {
+                    const app = doc.data();
+                    const job = jobsData[app.jobId];
+                    
+                    if (job) {
+                        const appDate = app.appliedAt ? app.appliedAt.toDate() : new Date();
+                        
+                        recentApplicationsEl.innerHTML += `
+                            <div class="application-card" data-aos="fade-up">
+                                <h3>${job.title}</h3>
+                                <p>${job.description.substring(0, 120)}...</p>
+                                <div class="application-meta">
+                                    <span class="status ${app.status}">${getStatusText(app.status)}</span>
+                                    <span class="date">Applied on ${appDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error loading applications:', error);
+                recentApplicationsEl.innerHTML = '<div class="error-state"><i class="fas fa-exclamation-circle"></i><p>Error loading applications</p></div>';
+            }
+        }
+
+        // Load recommended jobs
+        async function loadRecommendedJobs(skills) {
+            try {
+                recommendedJobsEl.innerHTML = '<div class="loading-spinner"><span class="loading"></span></div>';
+                
+                let query = db.collection('jobs')
+                    .where('status', '==', 'open')
+                    .orderBy('createdAt', 'desc')
+                    .limit(4);
+                
+                if (skills.length > 0) {
+                    query = query.where('skillsRequired', 'array-contains-any', skills.slice(0, 5));
+                }
+                
+                const jobsSnapshot = await query.get();
+                
+                if (jobsSnapshot.empty) {
+                    recommendedJobsEl.innerHTML = '<div class="empty-state"><i class="fas fa-bullseye"></i><p>No recommended jobs found</p></div>';
+                    return;
+                }
+                
+                recommendedJobsEl.innerHTML = '';
+                jobsSnapshot.forEach(doc => {
+                    const job = doc.data();
+                    const jobDate = job.createdAt ? job.createdAt.toDate() : new Date();
+                    
+                    recommendedJobsEl.innerHTML += `
+                        <div class="job-card" data-aos="fade-up">
+                            <h3>${job.title}</h3>
+                            <p>${job.description.substring(0, 150)}...</p>
+                            <div class="job-meta">
+                                <span class="budget">$${job.budget}</span>
+                                <span class="skills">${job.skillsRequired.slice(0, 3).join(', ')}</span>
+                            </div>
+                            <div class="job-meta" style="margin-top: 0.8rem;">
+                                <span class="date">${formatDate(jobDate)}</span>
+                                <a href="details.html?id=${doc.id}" class="btn-small">View Details <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                console.error('Error loading recommended jobs:', error);
+                recommendedJobsEl.innerHTML = '<div class="error-state"><i class="fas fa-exclamation-circle"></i><p>Error loading recommended jobs</p></div>';
+            }
+        }
+
+        // Logout function
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.href = 'login.html';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                showAlert('Error during logout', 'error');
+            });
+        });
+
+        // Helper functions
+        function showAlert(message, type) {
+            alertMessageEl.textContent = message;
+            alertMessageEl.className = `alert alert-${type}`;
+            alertMessageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                alertMessageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': 'Pending',
+                'accepted': 'Accepted',
+                'rejected': 'Rejected',
+                'under_review': 'Under Review'
+            };
+            return statusMap[status] || status;
+        }
+
+        function formatDate(date) {
+            const now = new Date();
+            const diff = now - date;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            
+            if (days === 0) return 'Today';
+            if (days === 1) return '1 day ago';
+            if (days < 7) return `${days} days ago`;
+            if (days < 30) {
+                const weeks = Math.floor(days / 7);
+                return weeks === 1 ? '1 week ago' : `${weeks} weeks ago`;
+            }
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+        
+        // Animate elements on scroll
+        function animateElements() {
+            const elements = document.querySelectorAll('[data-aos]');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('aos-animate');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            elements.forEach(el => observer.observe(el));
+        }
+        
+        // Animate counting numbers
+        function animateCounters() {
+            const counters = document.querySelectorAll('.count-up');
+            const speed = 200;
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / speed;
+                
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(animateCounters, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

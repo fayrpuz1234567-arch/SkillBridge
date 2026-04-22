@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Dashboard | SkillBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3a0ca3;
+        --accent-color: #4895ef;
+        --light-color: #f8f9fa;
+        --dark-color: #212529;
+        --success-color: #4cc9f0;
+        --warning-color: #f8961e;
+        --danger-color: #f72585;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        --gradient-accent: linear-gradient(135deg, var(--accent-color), var(--success-color));
+        --glass-effect: rgba(255, 255, 255, 0.08);
+        --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: var(--dark-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* شريط القائمة العلوي الجديد */
+    .top-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: white;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .top-navbar .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .top-navbar .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    .top-navbar .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .top-navbar .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 2px solid var(--primary-color);
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+        background: url('https://images.unsplash.com/photo-1518655048521-f130df041f66?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+        background-size: cover;
+        padding-top: 60px;
+    }
+
+    /* الشريط الجانبي الفاخر */
+    .dashboard-sidebar {
+        width: 300px;
+        background: linear-gradient(135deg, rgba(58, 12, 163, 0.9) 0%, rgba(67, 97, 238, 0.9) 100%);
+        color: white;
+        padding: 2rem 1.5rem;
+        position: fixed;
+        height: calc(100vh - 60px);
+        top: 60px;
+        left: 0;
+        transition: var(--transition);
+        z-index: 100;
+        box-shadow: 10px 0 50px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(15px);
+        border-right: var(--glass-border);
+         overflow-y: auto;
+    }
+
+    .sidebar-profile {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-profile::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        transform: rotate(30deg);
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        margin: 0 auto 1.2rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+        position: relative;
+        z-index: 1;
+    }
+
+    .avatar:hover {
+        transform: scale(1.1) rotate(5deg);
+        border-color: white;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar-nav ul {
+        list-style: none;
+    }
+
+    .sidebar-nav li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+    }
+
+    .sidebar-nav li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent-color);
+        border-radius: 0 5px 5px 0;
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .sidebar-nav li:hover::before {
+        opacity: 1;
+    }
+
+    .sidebar-nav a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-weight: 500;
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        border: var(--glass-border);
+    }
+
+    .sidebar-nav a:hover, .sidebar-nav .active a {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateX(10px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-nav i {
+        margin-left: 10px;
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    /* المحتوى الرئيسي الفاخر */
+    .dashboard-main {
+        margin-left: 300px;
+        padding: 2rem;
+        background-color: #f5f7fa;
+        min-height: 100vh;
+        margin-top: 60px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: var(--dark-color);
+        font-weight: 700;
+        position: relative;
+        display: inline-block;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .dashboard-header h1::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--gradient-primary);
+        border-radius: 4px;
+    }
+
+    .welcome-message {
+        color: #6c757d;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    /* بطاقات الإحصائيات الفاخرة */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3.5rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 2rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+        border: none;
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--gradient-accent);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        background: white;
+    }
+
+    .stat-card h3 {
+        font-size: 1.1rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .stat-card p {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin: 0;
+        position: relative;
+    }
+
+    /* الأقسام الفاخرة */
+    .dashboard-section {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        margin-bottom: 3rem;
+        border: none;
+        transition: var(--transition);
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .dashboard-section:hover {
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        background: white;
+    }
+
+    .dashboard-section h2 {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--secondary-color);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .dashboard-section h2 i {
+        margin-left: 12px;
+        color: var(--accent-color);
+    }
+
+    /* قوائم الوظائف والمتقدمين */
+    .jobs-list, .applicants-list {
+        display: grid;
+        gap: 1.5rem;
+    }
+
+    .job-card, .applicant-card {
+        padding: 1.8rem;
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+        background: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .job-card::before, .applicant-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: transparent;
+        transition: var(--transition);
+    }
+
+    .job-card:hover::before, .applicant-card:hover::before {
+        background: var(--gradient-accent);
+    }
+
+    .job-card:hover, .applicant-card:hover {
+        border-color: rgba(67, 97, 238, 0.2);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.1);
+        transform: translateY(-5px);
+    }
+
+    .job-card h3, .applicant-card h3 {
+        font-size: 1.25rem;
+        margin-bottom: 0.8rem;
+        color: var(--dark-color);
+        font-weight: 600;
+    }
+
+    .job-card p, .applicant-card p {
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    .job-meta, .applicant-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        margin-top: 1.5rem;
+    }
+
+    .status {
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .status.open {
+        background-color: rgba(76, 201, 240, 0.1);
+        color: #4cc9f0;
+    }
+
+    .status.closed {
+        background-color: rgba(108, 117, 125, 0.1);
+        color: #6c757d;
+    }
+
+    .status.pending {
+        background-color: rgba(248, 150, 30, 0.1);
+        color: #f8961e;
+    }
+
+    .status.accepted {
+        background-color: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .status.rejected {
+        background-color: rgba(247, 37, 133, 0.1);
+        color: #f72585;
+    }
+
+    .date {
+        color: #6c757d;
+        font-size: 0.85rem;
+    }
+
+    .budget {
+        font-weight: bold;
+        color: var(--primary-color);
+        font-size: 1.2rem;
+    }
+
+    .applicants-count {
+        background-color: rgba(67, 97, 238, 0.1);
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--primary-color);
+        font-weight: 500;
+    }
+
+    /* بطاقة المتقدمين */
+    .applicant-card {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .applicant-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+        border: 2px solid rgba(67, 97, 238, 0.2);
+    }
+
+    .applicant-info {
+        flex-grow: 1;
+    }
+
+    /* الأزرار الفاخرة */
+    .btn-primary, .btn-small {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.9rem 1.8rem;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-small {
+        background-color: white;
+        color: var(--primary-color);
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        font-size: 0.9rem;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .btn-small:hover {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    /* رسائل التنبيه الفاخرة */
+    .alert {
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        display: none;
+        font-weight: 500;
+        box-shadow: var(--box-shadow);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(5px);
+    }
+
+    .alert::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+    }
+
+    .alert-success {
+        background-color: rgba(76, 201, 240, 0.15);
+        color: #155724;
+    }
+
+    .alert-success::before {
+        background-color: #4cc9f0;
+    }
+
+    .alert-error {
+        background-color: rgba(247, 37, 133, 0.15);
+        color: #721c24;
+    }
+
+    .alert-error::before {
+        background-color: #f72585;
+    }
+
+    /* تحميل مؤقت فاخر */
+    .loading {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 4px solid rgba(67, 97, 238, 0.2);
+        border-radius: 50%;
+        border-top-color: var(--primary-color);
+        animation: spin 1s ease-in-out infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* تأثيرات إضافية فاخرة */
+    .pulse {
+        animation: pulse 2s infinite;
+        position: relative;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.5); }
+        70% { box-shadow: 0 0 0 15px rgba(67, 97, 238, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+    }
+
+    /* تأثيرات دخول العناصر */
+    [data-aos] {
+        opacity: 0;
+        transition-property: opacity, transform;
+    }
+
+    [data-aos="fade-up"] {
+        transform: translateY(30px);
+    }
+
+    [data-aos="fade-up"].aos-animate {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* التكيف مع الشاشات الصغيرة */
+    @media (max-width: 1200px) {
+        .dashboard-sidebar {
+            transform: translateX(-100%);
+        }
+
+        .dashboard-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+        }
+
+        .top-navbar .mobile-menu-btn {
+            display: block;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+        
+        .dashboard-section {
+            padding: 1.5rem;
+        }
+        
+        .top-navbar {
+            padding: 0 1rem;
+        }
+        
+        .applicant-card {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    /* تأثيرات خاصة */
+    .glow {
+        animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 10px rgba(67, 97, 238, 0.5);
+        }
+        to {
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.8);
+        }
+    }
+
+    .floating {
+        animation: floating 6s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    /* حالة عدم وجود بيانات */
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-color);
+    }
+    
+    .empty-state p {
+        font-size: 1.1rem;
+    }
+    </style>
+</head>
+<body>
+    <!-- شريط القائمة العلوي الجديد -->
+    <nav class="top-navbar">
+        <div class="logo">SkillBridge</div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="user-menu">
+            <div class="user-avatar" id="topUserAvatar"></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-profile">
+                <div class="avatar floating" id="userAvatar"></div>
+                <h3 id="userName">Loading...</h3>
+                <p id="userCompany"></p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active"><a href="bdashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="post-job.html"><i class="fas fa-plus-circle"></i> Post a Job</a></li>
+                    <li><a href="applicants.html"><i class="fas fa-users"></i> View Applicants</a></li>
+                    <!-- Add to business sidebar navigation -->
+                    <li><a href="hire-history.html"><i class="fas fa-history"></i> Hire History</a></li>
+                    <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <main class="dashboard-main">
+            <div id="alertMessage" class="alert" style="display: none;"></div>
+            
+            <header class="dashboard-header">
+                <div>
+                    <h1>Business Dashboard</h1>
+                    <p class="welcome-message">Manage your job postings and applicants</p>
+                </div>
+                <div class="header-actions">
+                    <a href="post-job.html" class="btn-primary pulse"><i class="fas fa-plus"></i> Post a Job</a>
+                </div>
+            </header>
+            
+            <div class="stats-grid">
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                    <h3>Jobs Posted</h3>
+                    <p id="jobsPosted"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                    <h3>Active Jobs</h3>
+                    <p id="activeJobs"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                    <h3>Total Hires</h3>
+                    <p id="totalHires"><span class="loading"></span></p>
+                </div>
+                <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                    <h3>Total Spent</h3>
+                    <p id="totalSpent"><span class="loading"></span></p>
+                </div>
+            </div>
+            
+            <section class="dashboard-section" data-aos="fade-up">
+                <h2><i class="fas fa-briefcase"></i> Recent Job Postings</h2>
+                <div class="jobs-list" id="recentJobs">
+                    <div class="loading-spinner"><span class="loading"></span></div>
+                </div>
+            </section>
+            
+            <section class="dashboard-section" data-aos="fade-up">
+                <h2><i class="fas fa-users"></i> Recent Applicants</h2>
+                <div class="applicants-list" id="recentApplicants">
+                    <div class="loading-spinner"><span class="loading"></span></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.firebasestorage.app",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c",
+            measurementId: "G-NLEPNN9FE9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM elements
+        const userNameEl = document.getElementById('userName');
+        const userCompanyEl = document.getElementById('userCompany');
+        const userAvatarEl = document.getElementById('userAvatar');
+        const topUserAvatarEl = document.getElementById('topUserAvatar');
+        const jobsPostedEl = document.getElementById('jobsPosted');
+        const activeJobsEl = document.getElementById('activeJobs');
+        const totalHiresEl = document.getElementById('totalHires');
+        const totalSpentEl = document.getElementById('totalSpent');
+        const recentJobsEl = document.getElementById('recentJobs');
+        const recentApplicantsEl = document.getElementById('recentApplicants');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const alertMessageEl = document.getElementById('alertMessage');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.querySelector('.dashboard-sidebar');
+
+        // Toggle mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Check authentication state
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                // Load user data from Firestore
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists || userDoc.data().role !== 'business') {
+                    showAlert('You are not authorized to access this page', 'error');
+                    setTimeout(() => window.location.href = 'login.html', 3000);
+                    return;
+                }
+                
+                const userData = userDoc.data();
+                
+                // Display user info
+                userNameEl.textContent = userData.displayName || 'Business User';
+                userCompanyEl.textContent = userData.companyName || 'Company';
+                const avatarUrl = userData.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+                userAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                topUserAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                
+                // Load dashboard data
+                await loadStats(user.uid);
+                await loadRecentJobs(user.uid);
+                await loadRecentApplicants(user.uid);
+                
+                // Animate elements
+                animateElements();
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showAlert('Error loading dashboard data', 'error');
+            }
+        });
+
+        // Load dashboard statistics
+        async function loadStats(userId) {
+            try {
+                // Jobs posted
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', userId)
+                    .get();
+                jobsPostedEl.innerHTML = `<span class="count-up" data-target="${jobsSnapshot.size}">0</span>`;
+                
+                // Active jobs
+                const activeJobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', userId)
+                    .where('status', '==', 'open')
+                    .get();
+                activeJobsEl.innerHTML = `<span class="count-up" data-target="${activeJobsSnapshot.size}">0</span>`;
+                
+                // Total hires (placeholder - would need actual hire data)
+                const hiresSnapshot = await db.collection('hires')
+                    .where('businessId', '==', userId)
+                    .get();
+                totalHiresEl.innerHTML = `<span class="count-up" data-target="${hiresSnapshot.size}">0</span>`;
+                
+                // Total spent (placeholder - would need payment data)
+                let totalSpent = 0;
+                hiresSnapshot.forEach(doc => {
+                    totalSpent += doc.data().amount || 0;
+                });
+                totalSpentEl.innerHTML = `$<span class="count-up" data-target="${totalSpent}">0</span>`;
+                
+                // Animate counting numbers
+                animateCounters();
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showAlert('Error loading statistics', 'error');
+            }
+        }
+
+        // Load recent jobs
+        async function loadRecentJobs(userId) {
+            try {
+                recentJobsEl.innerHTML = '<div class="loading-spinner"><span class="loading"></span></div>';
+                
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', userId)
+                    .orderBy('createdAt', 'desc')
+                    .limit(3)
+                    .get();
+                
+                if (jobsSnapshot.empty) {
+                    recentJobsEl.innerHTML = '<div class="empty-state"><i class="fas fa-briefcase"></i><p>No jobs posted yet</p></div>';
+                    return;
+                }
+                
+                // Get application counts for each job
+                const jobIds = jobsSnapshot.docs.map(doc => doc.id);
+                const appsSnapshot = await db.collection('applications')
+                    .where('jobId', 'in', jobIds)
+                    .get();
+                
+                const appsCount = {};
+                appsSnapshot.forEach(doc => {
+                    const jobId = doc.data().jobId;
+                    appsCount[jobId] = (appsCount[jobId] || 0) + 1;
+                });
+                
+                recentJobsEl.innerHTML = '';
+                jobsSnapshot.forEach(doc => {
+                    const job = doc.data();
+                    const jobDate = job.createdAt ? job.createdAt.toDate() : new Date();
+                    
+                    recentJobsEl.innerHTML += `
+                        <div class="job-card">
+                            <h3>${job.title}</h3>
+                            <p>${job.description.substring(0, 120)}...</p>
+                            <div class="job-meta">
+                                <span class="budget">$${job.budget}</span>
+                                <span class="status ${job.status}">${job.status}</span>
+                                <span class="applicants-count">${appsCount[doc.id] || 0} applicants</span>
+                            </div>
+                            <div class="job-meta" style="margin-top: 0.8rem;">
+                                <span class="date">Posted on ${jobDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                <a href="applicants.html?jobId=${doc.id}" class="btn-small">View Applicants <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                recentJobsEl.innerHTML = '<div class="error-state"><i class="fas fa-exclamation-circle"></i><p>Error loading jobs</p></div>';
+            }
+        }
+
+        // Load recent applicants
+        async function loadRecentApplicants(userId) {
+            try {
+                recentApplicantsEl.innerHTML = '<div class="loading-spinner"><span class="loading"></span></div>';
+                
+                // First get recent jobs to find applicants for
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', userId)
+                    .orderBy('createdAt', 'desc')
+                    .limit(3)
+                    .get();
+                
+                if (jobsSnapshot.empty) {
+                    recentApplicantsEl.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No applicants yet</p></div>';
+                    return;
+                }
+                
+                const jobIds = jobsSnapshot.docs.map(doc => doc.id);
+                const applicantsSnapshot = await db.collection('applications')
+                    .where('jobId', 'in', jobIds)
+                    .orderBy('appliedAt', 'desc')
+                    .limit(3)
+                    .get();
+                
+                if (applicantsSnapshot.empty) {
+                    recentApplicantsEl.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No applicants yet</p></div>';
+                    return;
+                }
+                
+                // Get freelancer details
+                const freelancerIds = applicantsSnapshot.docs.map(doc => doc.data().freelancerId);
+                const freelancersSnapshot = await db.collection('users')
+                    .where(firebase.firestore.FieldPath.documentId(), 'in', freelancerIds)
+                    .get();
+                
+                const freelancersData = {};
+                freelancersSnapshot.forEach(doc => {
+                    freelancersData[doc.id] = doc.data();
+                });
+                
+                // Get job titles
+                const jobsData = {};
+                jobsSnapshot.forEach(doc => {
+                    jobsData[doc.id] = doc.data();
+                });
+                
+                recentApplicantsEl.innerHTML = '';
+                applicantsSnapshot.forEach(doc => {
+                    const app = doc.data();
+                    const freelancer = freelancersData[app.freelancerId];
+                    const job = jobsData[app.jobId];
+                    const appDate = app.appliedAt ? app.appliedAt.toDate() : new Date();
+                    
+                    if (freelancer && job) {
+                        recentApplicantsEl.innerHTML += `
+                            <div class="applicant-card">
+                                <div class="applicant-avatar" style="background-image: url('${freelancer.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}')"></div>
+                                <div class="applicant-info">
+                                    <h3>${freelancer.displayName}</h3>
+                                    <p>Applied for ${job.title}</p>
+                                    <div class="applicant-meta">
+                                        <span class="status ${app.status}">${app.status}</span>
+                                        <span class="date">Applied on ${appDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                    </div>
+                                </div>
+                                <a href="applicants.html?jobId=${app.jobId}#${doc.id}" class="btn-small">View <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        `;
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error loading applicants:', error);
+                recentApplicantsEl.innerHTML = '<div class="error-state"><i class="fas fa-exclamation-circle"></i><p>Error loading applicants</p></div>';
+            }
+        }
+
+        // Logout function
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.href = 'login.html';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                showAlert('Error during logout', 'error');
+            });
+        });
+
+        // Helper functions
+        function showAlert(message, type) {
+            alertMessageEl.textContent = message;
+            alertMessageEl.className = `alert alert-${type}`;
+            alertMessageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                alertMessageEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Animate elements on scroll
+        function animateElements() {
+            const elements = document.querySelectorAll('[data-aos]');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('aos-animate');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            elements.forEach(el => observer.observe(el));
+        }
+        
+        // Animate counting numbers
+        function animateCounters() {
+            const counters = document.querySelectorAll('.count-up');
+            const speed = 200;
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const increment = target / speed;
+                
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + increment);
+                    setTimeout(animateCounters, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

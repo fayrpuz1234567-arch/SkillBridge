@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Account | SkillBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .role-selection {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .role-option {
+            padding: 15px 30px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .role-option:first-child {
+            border-radius: 5px 0 0 5px;
+            border-right: none;
+        }
+        
+        .role-option:last-child {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .role-option.active {
+            background-color: #4361ee;
+            color: white;
+            border-color: #4361ee;
+        }
+        
+        .role-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .role-option.active:hover {
+            background-color: #3a56d4;
+        }
+        
+        .role-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .business-fields, .freelancer-fields {
+            display: none;
+        }
+        
+        .business-fields.show, .freelancer-fields.show {
+            display: block;
+        }
+        
+        .password-strength {
+            height: 5px;
+            background-color: #eee;
+            margin-top: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #e74c3c;
+            transition: width 0.3s, background-color 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Create New Account</h1>
+            
+            <div class="role-selection">
+                <div class="role-option active" data-role="freelancer">
+                    <div class="role-icon">👨‍💻</div>
+                    <div>Freelancer</div>
+                </div>
+                <div class="role-option" data-role="business">
+                    <div class="role-icon">🏢</div>
+                    <div>Business</div>
+                </div>
+            </div>
+            
+            <form id="registerForm">
+                <!-- Common Fields -->
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required minlength="6">
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                
+                <!-- Freelancer Specific Fields -->
+                <div class="freelancer-fields show">
+                    <div class="form-group">
+                        <label for="specialty">Primary Specialty</label>
+                        <input type="text" id="specialty" placeholder="e.g. Graphic Designer, Web Developer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma separated)</label>
+                        <textarea id="skills" rows="3" placeholder="e.g. Photoshop, HTML, CSS, JavaScript"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hourlyRate">Hourly Rate ($)</label>
+                        <input type="number" id="hourlyRate" min="5" value="15">
+                    </div>
+                </div>
+                
+                <!-- Business Specific Fields -->
+                <div class="business-fields">
+                    <div class="form-group">
+                        <label for="companyName">Company Name</label>
+                        <input type="text" id="companyName">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="businessType">Industry</label>
+                        <select id="businessType">
+                            <option value="">Select Industry</option>
+                            <option value="tech">Technology</option>
+                            <option value="design">Design</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="consulting">Consulting</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="website">Website (optional)</label>
+                        <input type="url" id="website" placeholder="https://">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <input type="checkbox" id="termsAgreement" required>
+                    <label for="termsAgreement">I agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a></label>
+                </div>
+                
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+            
+            <div class="auth-links">
+                <span>Already have an account? <a href="login.html">Sign In</a></span>
+            </div>
+            
+            <div class="social-login">
+                <p>Or sign up with:</p>
+                <div class="social-buttons">
+                    <button class="social-btn google" id="googleSignUp">
+                        <img src="assets/images/google-icon.png" alt="Google">
+                        Google
+                    </button>
+                    <button class="social-btn facebook" id="facebookSignUp">
+                        <img src="assets/images/facebook-icon.png" alt="Facebook">
+                        Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+        // Role selection
+        let selectedRole = 'freelancer';
+        
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                selectedRole = option.dataset.role;
+                
+                // Show/hide role-specific fields
+                document.querySelector('.freelancer-fields').classList.toggle('show', selectedRole === 'freelancer');
+                document.querySelector('.business-fields').classList.toggle('show', selectedRole === 'business');
+            });
+        });
+        
+        // Password strength indicator
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.getElementById('strengthBar');
+            let strength = 0;
+            
+            // Check password length
+            if (password.length > 7) strength += 1;
+            if (password.length > 10) strength += 1;
+            
+            // Check for mixed case
+            if (password.match(/([a-z].*[A-Z])|([A-Z].*[a-z])/)) strength += 1;
+            
+            // Check for numbers
+            if (password.match(/([0-9])/)) strength += 1;
+            
+            // Check for special chars
+            if (password.match(/([!,%,&,@,#,$,^,*,?,_,~])/)) strength += 1;
+            
+            // Update strength bar
+            switch(strength) {
+                case 0:
+                    strengthBar.style.width = '0%';
+                    strengthBar.style.backgroundColor = '#e74c3c';
+                    break;
+                case 1:
+                    strengthBar.style.width = '20%';
+                    strengthBar.style.backgroundColor = '#e74c3c';
+                    break;
+                case 2:
+                    strengthBar.style.width = '40%';
+                    strengthBar.style.backgroundColor = '#f39c12';
+                    break;
+                case 3:
+                    strengthBar.style.width = '60%';
+                    strengthBar.style.backgroundColor = '#f39c12';
+                    break;
+                case 4:
+                    strengthBar.style.width = '80%';
+                    strengthBar.style.backgroundColor = '#2ecc71';
+                    break;
+                case 5:
+                    strengthBar.style.width = '100%';
+                    strengthBar.style.backgroundColor = '#2ecc71';
+                    break;
+            }
+        });
+        
+        // Form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value;
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+            
+            try {
+                // Create user account
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Prepare user data based on role
+                const userData = {
+                    displayName: fullName,
+                    email: email,
+                    phone: phone,
+                    role: selectedRole,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    isVerified: false,
+                    lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                // Add role-specific data
+                if (selectedRole === 'freelancer') {
+                    const specialty = document.getElementById('specialty').value;
+                    const skills = document.getElementById('skills').value
+                        .split(',')
+                        .map(skill => skill.trim())
+                        .filter(skill => skill.length > 0);
+                    const hourlyRate = parseFloat(document.getElementById('hourlyRate').value);
+                    
+                    userData.specialty = specialty;
+                    userData.skills = skills;
+                    userData.hourlyRate = hourlyRate;
+                    userData.profileCompleted = false;
+                    userData.profileVisibility = 'public';
+                } else {
+                    const companyName = document.getElementById('companyName').value;
+                    const businessType = document.getElementById('businessType').value;
+                    const website = document.getElementById('website').value;
+                    
+                    userData.companyName = companyName;
+                    userData.businessType = businessType;
+                    if (website) userData.website = website;
+                }
+                
+                // Save user data to Firestore
+                await db.collection('users').doc(user.uid).set(userData);
+                
+                // Send verification email
+                await user.sendEmailVerification();
+                
+                // Show success message
+                alert(`Account created successfully! A verification email has been sent to ${email}`);
+                
+                // Redirect based on role
+                if (selectedRole === 'freelancer') {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    window.location.href = 'bdashboard.html';
+                }
+                
+            } catch (error) {
+                // Handle errors
+                let errorMessage = 'An error occurred while creating your account';
+                
+                switch(error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'This email is already in use';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Invalid email address';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'Password is too weak (minimum 6 characters)';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        errorMessage = 'Account creation is currently disabled';
+                        break;
+                }
+                
+                alert(errorMessage);
+                console.error(error);
+            }
+        });
+        
+        // Google Sign Up
+        document.getElementById('googleSignUp').addEventListener('click', async () => {
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const result = await auth.signInWithPopup(provider);
+                
+                // This gives you a Google Access Token
+                const credential = result.credential;
+                const token = credential.accessToken;
+                
+                // The signed-in user info
+                const user = result.user;
+                
+                // Check if user is new or existing
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists) {
+                    // New user - create profile
+                    await db.collection('users').doc(user.uid).set({
+                        displayName: user.displayName,
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        role: selectedRole,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        isVerified: true,
+                        lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                        provider: 'google'
+                    });
+                    
+                    alert('Account created successfully with Google!');
+                }
+                
+                // Redirect based on role
+                if (selectedRole === 'freelancer') {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    window.location.href = 'bdashboard.html';
+                }
+                
+            } catch (error) {
+                console.error('Google sign up error:', error);
+                alert('Error signing up with Google: ' + error.message);
+            }
+        });
+        
+        // Facebook Sign Up
+        document.getElementById('facebookSignUp').addEventListener('click', async () => {
+            try {
+                const provider = new firebase.auth.FacebookAuthProvider();
+                provider.addScope('email');
+                
+                const result = await auth.signInWithPopup(provider);
+                
+                // This gives you a Facebook Access Token
+                const credential = result.credential;
+                const token = credential.accessToken;
+                
+                // The signed-in user info
+                const user = result.user;
+                
+                // Check if user is new or existing
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists) {
+                    // New user - create profile
+                    await db.collection('users').doc(user.uid).set({
+                        displayName: user.displayName,
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        role: selectedRole,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        isVerified: true,
+                        lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+                        provider: 'facebook'
+                    });
+                    
+                    alert('Account created successfully with Facebook!');
+                }
+                
+                // Redirect based on role
+                if (selectedRole === 'freelancer') {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    window.location.href = 'bdashboard.html';
+                }
+                
+            } catch (error) {
+                console.error('Facebook sign up error:', error);
+                
+                let errorMessage = 'Error signing up with Facebook';
+                if (error.code === 'auth/account-exists-with-different-credential') {
+                    errorMessage = 'An account already exists with the same email but different sign-in method';
+                }
+                
+                alert(errorMessage);
+            }
+        });
+    </script>
+</body>
+</html>

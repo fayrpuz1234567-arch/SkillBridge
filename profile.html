@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | SkillBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3a0ca3;
+        --accent-color: #4895ef;
+        --light-color: #f8f9fa;
+        --dark-color: #212529;
+        --success-color: #4cc9f0;
+        --warning-color: #f8961e;
+        --danger-color: #f72585;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        --gradient-accent: linear-gradient(135deg, var(--accent-color), var(--success-color));
+        --glass-effect: rgba(255, 255, 255, 0.08);
+        --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: var(--dark-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* شريط القائمة العلوي الجديد */
+    .top-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: white;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+        z-index: 1000;
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .top-navbar .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .top-navbar .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    .top-navbar .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .top-navbar .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 2px solid var(--primary-color);
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+        background: url('https://images.unsplash.com/photo-1518655048521-f130df041f66?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center fixed;
+        background-size: cover;
+        padding-top: 60px; /* لتعويض ارتفاع الشريط العلوي */
+    }
+
+    /* الشريط الجانبي الفاخر */
+    .dashboard-sidebar {
+        width: 300px;
+        background: linear-gradient(135deg, rgba(58, 12, 163, 0.9) 0%, rgba(67, 97, 238, 0.9) 100%);
+        color: white;
+        padding: 2rem 1.5rem;
+        position: fixed;
+        height: calc(100vh - 60px);
+        top: 60px;
+        left: 0;
+        transition: var(--transition);
+        z-index: 100;
+        box-shadow: 10px 0 50px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(15px);
+        border-right: var(--glass-border);
+        overflow-y: auto;
+    }
+
+    .sidebar-profile {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-profile::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        transform: rotate(30deg);
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        margin: 0 auto 1.2rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+        position: relative;
+        z-index: 1;
+    }
+
+    .avatar:hover {
+        transform: scale(1.1) rotate(5deg);
+        border-color: white;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar-nav ul {
+        list-style: none;
+    }
+
+    .sidebar-nav li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+    }
+
+    .sidebar-nav li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--accent-color);
+        border-radius: 0 5px 5px 0;
+        opacity: 0;
+        transition: var(--transition);
+    }
+
+    .sidebar-nav li:hover::before {
+        opacity: 1;
+    }
+
+    .sidebar-nav a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-weight: 500;
+        background: var(--glass-effect);
+        backdrop-filter: blur(5px);
+        border: var(--glass-border);
+    }
+
+    .sidebar-nav a:hover, .sidebar-nav .active a {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        transform: translateX(10px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-nav i {
+        margin-left: 10px;
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    /* المحتوى الرئيسي الفاخر */
+    .dashboard-main {
+        margin-left: 300px;
+        padding: 2rem;
+        background-color: #f5f7fa;
+        min-height: 100vh;
+        margin-top: 60px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: var(--dark-color);
+        font-weight: 700;
+        position: relative;
+        display: inline-block;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .dashboard-header h1::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: var(--gradient-primary);
+        border-radius: 4px;
+    }
+
+    .welcome-message {
+        color: #6c757d;
+        font-size: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    /* نموذج الملف الشخصي */
+    .profile-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .profile-section {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        margin-bottom: 3rem;
+        border: none;
+        transition: var(--transition);
+        backdrop-filter: blur(5px);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .profile-section:hover {
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        background: white;
+    }
+
+    .profile-section h2 {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--secondary-color);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .profile-section h2 i {
+        margin-left: 12px;
+        color: var(--accent-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: var(--dark-color);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: var(--transition);
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        outline: none;
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .avatar-upload {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .avatar-preview {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        margin-bottom: 1rem;
+        border: 3px solid rgba(67, 97, 238, 0.3);
+        cursor: pointer;
+        transition: var(--transition);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .avatar-preview:hover {
+        border-color: var(--primary-color);
+        transform: scale(1.05);
+    }
+
+    .avatar-upload .btn-small {
+        margin-top: 1rem;
+    }
+
+    .skills-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .skill-tag {
+        background-color: rgba(67, 97, 238, 0.1);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: var(--primary-color);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .skill-tag .remove-skill {
+        cursor: pointer;
+        font-size: 0.8rem;
+        color: var(--danger-color);
+    }
+
+    .add-skill-container {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    /* الأزرار الفاخرة */
+    .btn-primary, .btn-small {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.9rem 1.8rem;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        gap: 10px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.4);
+    }
+
+    .btn-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-small {
+        background-color: white;
+        color: var(--primary-color);
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        font-size: 0.9rem;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .btn-small:hover {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    /* رسائل التنبيه الفاخرة */
+    .alert {
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        margin-bottom: 2rem;
+        display: none;
+        font-weight: 500;
+        box-shadow: var(--box-shadow);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(5px);
+    }
+
+    .alert::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 5px;
+        height: 100%;
+    }
+
+    .alert-success {
+        background-color: rgba(76, 201, 240, 0.15);
+        color: #155724;
+    }
+
+    .alert-success::before {
+        background-color: #4cc9f0;
+    }
+
+    .alert-error {
+        background-color: rgba(247, 37, 133, 0.15);
+        color: #721c24;
+    }
+
+    .alert-error::before {
+        background-color: #f72585;
+    }
+
+    /* تحميل مؤقت فاخر */
+    .loading {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 4px solid rgba(67, 97, 238, 0.2);
+        border-radius: 50%;
+        border-top-color: var(--primary-color);
+        animation: spin 1s ease-in-out infinite;
+        margin: 0 auto;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    /* تأثيرات إضافية فاخرة */
+    .pulse {
+        animation: pulse 2s infinite;
+        position: relative;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0.5); }
+        70% { box-shadow: 0 0 0 15px rgba(67, 97, 238, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(67, 97, 238, 0); }
+    }
+
+    /* تأثيرات دخول العناصر */
+    [data-aos] {
+        opacity: 0;
+        transition-property: opacity, transform;
+    }
+
+    [data-aos="fade-up"] {
+        transform: translateY(30px);
+    }
+
+    [data-aos="fade-up"].aos-animate {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* التكيف مع الشاشات الصغيرة */
+    @media (max-width: 1200px) {
+        .dashboard-sidebar {
+            transform: translateX(-100%);
+        }
+
+        .dashboard-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+        }
+
+        .top-navbar .mobile-menu-btn {
+            display: block;
+        }
+        
+        .profile-form {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+        
+        .dashboard-section {
+            padding: 1.5rem;
+        }
+        
+        .top-navbar {
+            padding: 0 1rem;
+        }
+    }
+
+    /* تأثيرات خاصة */
+    .glow {
+        animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+        from {
+            box-shadow: 0 0 10px rgba(67, 97, 238, 0.5);
+        }
+        to {
+            box-shadow: 0 0 20px rgba(67, 97, 238, 0.8);
+        }
+    }
+
+    .floating {
+        animation: floating 6s ease-in-out infinite;
+    }
+
+    @keyframes floating {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+    </style>
+</head>
+<body>
+    <!-- شريط القائمة العلوي الجديد -->
+    <nav class="top-navbar">
+        <div class="logo">SkillBridge</div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="user-menu">
+            <div class="user-avatar" id="topUserAvatar"></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-profile">
+                <div class="avatar floating" id="userAvatar"></div>
+                <h3 id="userName">Loading...</h3>
+                <p id="userTitle"></p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="applications.html"><i class="fas fa-file-alt"></i> My Applications</a></li>
+                    <li class="active"><a href="profile.html"><i class="fas fa-user-edit"></i> Edit Profile</a></li>
+                    <li><a href="pricing.html"><i class="fas fa-crown"></i> Upgrade Plan</a></li>
+                    <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <main class="dashboard-main">
+            <div id="alertMessage" class="alert" style="display: none;"></div>
+            
+            <header class="dashboard-header">
+                <div>
+                    <h1>Edit Profile</h1>
+                    <p class="welcome-message">Update your personal and professional information</p>
+                </div>
+                <div class="header-actions">
+                    <button id="saveProfileBtn" class="btn-primary"><i class="fas fa-save"></i> Save Changes</button>
+                </div>
+            </header>
+            
+            <form id="profileForm" class="profile-form">
+                <section class="profile-section" data-aos="fade-up">
+                    <h2><i class="fas fa-user"></i> Personal Information</h2>
+                    
+                    <div class="avatar-upload">
+                        <div id="avatarPreview" class="avatar-preview"></div>
+                        <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                        <button type="button" id="changeAvatarBtn" class="btn-small"><i class="fas fa-camera"></i> Change Photo</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="displayName">Full Name</label>
+                        <input type="text" id="displayName" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" class="form-control" disabled>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" class="form-control">
+                    </div>
+                </section>
+                
+                <section class="profile-section" data-aos="fade-up">
+                    <h2><i class="fas fa-briefcase"></i> Professional Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="title">Professional Title</label>
+                        <input type="text" id="title" class="form-control" placeholder="e.g. Web Developer, Graphic Designer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specialty">Specialty</label>
+                        <input type="text" id="specialty" class="form-control" placeholder="e.g. Frontend Development, UI/UX Design">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="experience">Years of Experience</label>
+                        <select id="experience" class="form-control">
+                            <option value="0-1">0-1 years</option>
+                            <option value="1-3">1-3 years</option>
+                            <option value="3-5">3-5 years</option>
+                            <option value="5-10">5-10 years</option>
+                            <option value="10+">10+ years</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hourlyRate">Hourly Rate ($)</label>
+                        <input type="number" id="hourlyRate" class="form-control" min="0">
+                    </div>
+                </section>
+                
+                <section class="profile-section" data-aos="fade-up">
+                    <h2><i class="fas fa-star"></i> Skills & Expertise</h2>
+                    
+                    <div class="form-group">
+                        <label>Your Skills</label>
+                        <div class="skills-container" id="skillsContainer">
+                            <!-- Skills will be added here dynamically -->
+                        </div>
+                        <div class="add-skill-container">
+                            <input type="text" id="newSkillInput" class="form-control" placeholder="Add a new skill">
+                            <button type="button" id="addSkillBtn" class="btn-small"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                </section>
+                
+                <section class="profile-section" data-aos="fade-up">
+                    <h2><i class="fas fa-file-alt"></i> About & Bio</h2>
+                    
+                    <div class="form-group">
+                        <label for="bio">Professional Bio</label>
+                        <textarea id="bio" class="form-control" placeholder="Tell clients about yourself and your experience"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="portfolio">Portfolio Link</label>
+                        <input type="url" id="portfolio" class="form-control" placeholder="https://">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="linkedin">LinkedIn Profile</label>
+                        <input type="url" id="linkedin" class="form-control" placeholder="https://linkedin.com/in/yourprofile">
+                    </div>
+                </section>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.firebasestorage.app",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c",
+            measurementId: "G-NLEPNN9FE9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // DOM elements
+        const userNameEl = document.getElementById('userName');
+        const userTitleEl = document.getElementById('userTitle');
+        const userAvatarEl = document.getElementById('userAvatar');
+        const topUserAvatarEl = document.getElementById('topUserAvatar');
+        const avatarPreviewEl = document.getElementById('avatarPreview');
+        const avatarInputEl = document.getElementById('avatarInput');
+        const changeAvatarBtn = document.getElementById('changeAvatarBtn');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const profileForm = document.getElementById('profileForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const alertMessageEl = document.getElementById('alertMessage');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.querySelector('.dashboard-sidebar');
+        const skillsContainer = document.getElementById('skillsContainer');
+        const newSkillInput = document.getElementById('newSkillInput');
+        const addSkillBtn = document.getElementById('addSkillBtn');
+
+        // User data and avatar
+        let currentUser = null;
+        let userData = {};
+        let avatarFile = null;
+        let skills = [];
+
+        // Toggle mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Change avatar button
+        changeAvatarBtn.addEventListener('click', () => {
+            avatarInputEl.click();
+        });
+
+        // Avatar input change
+        avatarInputEl.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) { // 2MB limit
+                    showAlert('Image size should be less than 2MB', 'error');
+                    return;
+                }
+                
+                avatarFile = file;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    avatarPreviewEl.style.backgroundImage = `url('${event.target.result}')`;
+                    userAvatarEl.style.backgroundImage = `url('${event.target.result}')`;
+                    topUserAvatarEl.style.backgroundImage = `url('${event.target.result}')`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Add skill button
+        addSkillBtn.addEventListener('click', () => {
+            const skill = newSkillInput.value.trim();
+            if (skill && !skills.includes(skill)) {
+                skills.push(skill);
+                renderSkills();
+                newSkillInput.value = '';
+            }
+        });
+
+        // Remove skill
+        skillsContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-skill')) {
+                const skill = e.target.parentElement.textContent.trim();
+                skills = skills.filter(s => s !== skill);
+                renderSkills();
+            }
+        });
+
+        // Save profile
+        saveProfileBtn.addEventListener('click', async () => {
+            try {
+                saveProfileBtn.disabled = true;
+                saveProfileBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                
+                // Update profile data
+                userData = {
+                    displayName: document.getElementById('displayName').value,
+                    phone: document.getElementById('phone').value,
+                    location: document.getElementById('location').value,
+                    title: document.getElementById('title').value,
+                    specialty: document.getElementById('specialty').value,
+                    experience: document.getElementById('experience').value,
+                    hourlyRate: parseFloat(document.getElementById('hourlyRate').value) || 0,
+                    skills: skills,
+                    bio: document.getElementById('bio').value,
+                    portfolio: document.getElementById('portfolio').value,
+                    linkedin: document.getElementById('linkedin').value,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                // Upload avatar if changed
+                if (avatarFile) {
+                    const storageRef = storage.ref(`avatars/${currentUser.uid}`);
+                    const uploadTask = storageRef.put(avatarFile);
+                    
+                    await uploadTask;
+                    const downloadURL = await storageRef.getDownloadURL();
+                    userData.photoURL = downloadURL;
+                    
+                    // Update auth profile
+                    await currentUser.updateProfile({
+                        photoURL: downloadURL
+                    });
+                }
+                
+                // Update Firestore
+                await db.collection('users').doc(currentUser.uid).set(userData, { merge: true });
+                
+                // Update UI
+                userNameEl.textContent = userData.displayName;
+                userTitleEl.textContent = userData.specialty || 'Freelancer';
+                
+                showAlert('Profile updated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                showAlert('Error updating profile. Please try again.', 'error');
+            } finally {
+                saveProfileBtn.disabled = false;
+                saveProfileBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+            }
+        });
+
+        // Check authentication state
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = user;
+            
+            try {
+                // Load user data from Firestore
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists || userDoc.data().role !== 'freelancer') {
+                    showAlert('You are not authorized to access this page', 'error');
+                    setTimeout(() => window.location.href = 'login.html', 3000);
+                    return;
+                }
+                
+                userData = userDoc.data();
+                skills = userData.skills || [];
+                
+                // Display user info
+                userNameEl.textContent = userData.displayName || 'Freelancer';
+                userTitleEl.textContent = userData.specialty || 'General Freelancer';
+                
+                // Set avatar
+                const avatarUrl = userData.photoURL || user.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+                avatarPreviewEl.style.backgroundImage = `url('${avatarUrl}')`;
+                userAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                topUserAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                
+                // Fill form fields
+                document.getElementById('displayName').value = userData.displayName || '';
+                document.getElementById('email').value = user.email || '';
+                document.getElementById('phone').value = userData.phone || '';
+                document.getElementById('location').value = userData.location || '';
+                document.getElementById('title').value = userData.title || '';
+                document.getElementById('specialty').value = userData.specialty || '';
+                document.getElementById('experience').value = userData.experience || '0-1';
+                document.getElementById('hourlyRate').value = userData.hourlyRate || '';
+                document.getElementById('bio').value = userData.bio || '';
+                document.getElementById('portfolio').value = userData.portfolio || '';
+                document.getElementById('linkedin').value = userData.linkedin || '';
+                
+                // Render skills
+                renderSkills();
+                
+                // Animate elements
+                animateElements();
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                showAlert('Error loading profile data', 'error');
+            }
+        });
+
+        // Render skills
+        function renderSkills() {
+            skillsContainer.innerHTML = '';
+            skills.forEach(skill => {
+                const skillEl = document.createElement('div');
+                skillEl.className = 'skill-tag';
+                skillEl.innerHTML = `
+                    ${skill}
+                    <span class="remove-skill"><i class="fas fa-times"></i></span>
+                `;
+                skillsContainer.appendChild(skillEl);
+            });
+        }
+
+        // Logout function
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.href = 'login.html';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                showAlert('Error during logout', 'error');
+            });
+        });
+
+        // Helper functions
+        function showAlert(message, type) {
+            alertMessageEl.textContent = message;
+            alertMessageEl.className = `alert alert-${type}`;
+            alertMessageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                alertMessageEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Animate elements on scroll
+        function animateElements() {
+            const elements = document.querySelectorAll('[data-aos]');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('aos-animate');
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            elements.forEach(el => observer.observe(el));
+        }
+    </script>
+</body>
+</html>

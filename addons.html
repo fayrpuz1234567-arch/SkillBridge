@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإضافات | SkillBridge</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .addons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .addon-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+            border: 1px solid #eee;
+        }
+        
+        .addon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .addon-card h3 {
+            color: #4361ee;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .addon-price {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .addon-duration {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .addon-features {
+            margin: 20px 0;
+        }
+        
+        .addon-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">SkillBridge</div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">الرئيسية</a></li>
+                    <li><a href="listings.html">تصفح الوظائف</a></li>
+                    <li><a href="pricing.html">الاشتراكات</a></li>
+                    <li><a href="addons.html" class="active">الإضافات</a></li>
+                    <li><a href="login.html">تسجيل الدخول</a></li>
+                    <li><a href="register.html" class="btn-outline">تسجيل جديد</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="addons-intro">
+            <h1>زود فرصك مع الإضافات المميزة</h1>
+            <p>اختر من بين الإضافات التالية لتعزيز ظهورك وجذب المزيد من العملاء</p>
+        </section>
+        
+        <div class="addons-grid">
+            <div class="addon-card">
+                <h3>تمييز الوظيفة</h3>
+                <div class="addon-price">$5</div>
+                <div class="addon-duration">لمدة أسبوع</div>
+                
+                <ul class="addon-features">
+                    <li>ظهور وظيفتك في أعلى قائمة البحث</li>
+                    <li>إطار مميز حول إعلانك</li>
+                    <li>زيادة معدلات المشاهدة بنسبة 200%</li>
+                </ul>
+                
+                <button class="btn-primary buy-btn" data-addon="featured-job">شراء الإضافة</button>
+            </div>
+            
+            <div class="addon-card">
+                <h3>البحث المميز</h3>
+                <div class="addon-price">$10</div>
+                <div class="addon-duration">لمدة شهر</div>
+                
+                <ul class="addon-features">
+                    <li>أولوية في نتائج البحث للفريلانسرز</li>
+                    <li>ظهور في قسم "فريلانسرز مميزون"</li>
+                    <li>زيادة فرص التوظيف بنسبة 150%</li>
+                </ul>
+                
+                <button class="btn-primary buy-btn" data-addon="priority-search">شراء الإضافة</button>
+            </div>
+            
+            <div class="addon-card">
+                <h3>الظهور في الصفحة الرئيسية</h3>
+                <div class="addon-price">$15</div>
+                <div class="addon-duration">لمدة أسبوع</div>
+                
+                <ul class="addon-features">
+                    <li>ظهور في قسم "وظائف مميزة" بالصفحة الرئيسية</li>
+                    <li>زيادة معدلات النقر بنسبة 300%</li>
+                    <li>إشعار خاص للعملاء المهتمين بمجال عملك</li>
+                </ul>
+                
+                <button class="btn-primary buy-btn" data-addon="homepage-spotlight">شراء الإضافة</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h3>SkillBridge</h3>
+                    <ul>
+                        <li><a href="#">عن الشركة</a></li>
+                        <li><a href="#">الوظائف</a></li>
+                        <li><a href="#">المركز الإعلامي</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>الموارد</h3>
+                    <ul>
+                        <li><a href="#">مركز المساعدة</a></li>
+                        <li><a href="#">المدونة</a></li>
+                        <li><a href="#">المجتمع</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>القوانين</h3>
+                    <ul>
+                        <li><a href="#">شروط الخدمة</a></li>
+                        <li><a href="#">سياسة الخصوصية</a></li>
+                        <li><a href="#">سياسة ملفات تعريف الارتباط</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 SkillBridge. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+        // Handle addon purchase
+        document.querySelectorAll('.buy-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const addonType = btn.dataset.addon;
+                let addonName = '';
+                let price = 0;
+                let duration = '';
+                
+                // Set addon details based on type
+                switch(addonType) {
+                    case 'featured-job':
+                        addonName = 'تمييز الوظيفة';
+                        price = 5;
+                        duration = '1 week';
+                        break;
+                    case 'priority-search':
+                        addonName = 'البحث المميز';
+                        price = 10;
+                        duration = '1 month';
+                        break;
+                    case 'homepage-spotlight':
+                        addonName = 'الظهور في الصفحة الرئيسية';
+                        price = 15;
+                        duration = '1 week';
+                        break;
+                }
+                
+                // Check if user is logged in
+                const user = auth.currentUser;
+                if (!user) {
+                    window.location.href = 'login.html?redirect=addons';
+                    return;
+                }
+                
+                try {
+                    // In a real app, you would integrate with payment gateway here
+                    // This is just a simulation
+                    
+                    // Save addon purchase to Firestore
+                    await db.collection('addonPurchases').add({
+                        userId: user.uid,
+                        addonType: addonType,
+                        addonName: addonName,
+                        price: price,
+                        duration: duration,
+                        purchaseDate: firebase.firestore.FieldValue.serverTimestamp(),
+                        expiresAt: calculateExpiryDate(duration)
+                    });
+                    
+                    alert(`تم شراء الإضافة "${addonName}" بنجاح!`);
+                    
+                } catch (error) {
+                    alert(`حدث خطأ أثناء عملية الشراء: ${error.message}`);
+                    console.error(error);
+                }
+            });
+        });
+        
+        function calculateExpiryDate(duration) {
+            const now = new Date();
+            switch(duration) {
+                case '1 week':
+                    return new Date(now.setDate(now.getDate() + 7));
+                case '1 month':
+                    return new Date(now.setMonth(now.getMonth() + 1));
+                default:
+                    return new Date(now.setDate(now.getDate() + 7));
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages | SkillBridge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --secondary: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4bb543;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 15px 0;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .main-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        .main-nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .main-nav a:hover {
+            color: var(--primary);
+        }
+
+        .main-nav a.active {
+            color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        /* Messaging Styles */
+        .messaging-container {
+            padding: 40px 0;
+        }
+        
+        .chat-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+        
+        .conversations-list {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            height: 600px;
+            overflow-y: auto;
+        }
+        
+        .conversation-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .conversation-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .conversation-item:hover {
+            background-color: var(--light-gray);
+        }
+        
+        .conversation-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+        
+        .conversation-preview {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .conversation-info {
+            flex: 1;
+        }
+        
+        .conversation-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .conversation-last {
+            font-size: 14px;
+            color: var(--gray);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .conversation-time {
+            font-size: 12px;
+            color: var(--gray);
+        }
+        
+        .chat-area {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .chat-header-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .chat-header-info h3 {
+            margin-bottom: 5px;
+        }
+        
+        .chat-header-info p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            position: relative;
+        }
+        
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--primary);
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+        
+        .message.received {
+            align-self: flex-start;
+            background-color: var(--light-gray);
+            border-bottom-left-radius: 0;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            margin-top: 5px;
+            text-align: right;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .message.received .message-time {
+            color: var(--gray);
+        }
+        
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input textarea {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            resize: none;
+            min-height: 50px;
+            max-height: 100px;
+        }
+        
+        .chat-input button {
+            padding: 0 20px;
+            border-radius: var(--border-radius);
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .chat-input button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .no-conversation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+        
+        .no-conversation i {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: var(--light-gray);
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--box-shadow);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Tab Styles */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--gray);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* List Items */
+        .jobs-list, .clients-list, .freelancers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .job-item, .client-item {
+            padding: 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .job-item:hover, .client-item:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .job-item h4, .client-item h4 {
+            margin-bottom: 5px;
+        }
+
+        .job-item p, .client-item p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        .client-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-size: cover;
+            background-position: center;
+            margin-right: 15px;
+        }
+
+        .client-info {
+            flex: 1;
+        }
+
+        .client-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .loading-item {
+            padding: 20px;
+            text-align: center;
+            color: var(--gray);
+        }
+
+        /* Footer Styles */
+        .footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 40px 0 20px;
+        }
+
+        .footer .container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: var(--light-gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-column a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .chat-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .conversations-list {
+                height: auto;
+                max-height: 300px;
+            }
+
+            .header .container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .main-nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">SkillBridge</div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="listings.html">Browse Jobs</a></li>
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="login.html">Login</a></li>
+                    <li><a href="register.html" class="btn-outline">Sign Up</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="messaging-container">
+        <div class="container">
+            <div class="chat-container">
+                <div class="conversations-list">
+                    <div class="conversation-header">
+                        <h3>Messages</h3>
+                        <button class="btn-small btn-outline" id="newMessageBtn">
+                            <i class="fas fa-plus"></i> New
+                        </button>
+                    </div>
+                    <div id="conversations">
+                        <!-- Conversations will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="chat-area" id="chatArea">
+                    <div class="no-conversation" id="noConversation">
+                        <i class="fas fa-comments"></i>
+                        <h3>Select a conversation</h3>
+                        <p>Choose an existing conversation or start a new one</p>
+                    </div>
+                    
+                    <div id="activeChat" style="display: none;">
+                        <div class="chat-header" id="chatHeader">
+                            <!-- Chat header will be loaded here -->
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <!-- Messages will be loaded here -->
+                        </div>
+                        <div class="chat-input">
+                            <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+                            <button id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- New Message Modal -->
+    <div class="modal" id="newMessageModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Message</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="jobs">My Jobs</button>
+                    <button class="tab-btn" data-tab="clients">Clients</button>
+                </div>
+                
+                <div class="tab-content active" id="jobs-tab">
+                    <div class="search-box">
+                        <input type="text" id="jobSearch" placeholder="Search your jobs...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="jobs-list" id="jobsList">
+                        <!-- Jobs will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="clients-tab">
+                    <div class="search-box">
+                        <input type="text" id="clientSearch" placeholder="Search clients...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="clients-list" id="clientsList">
+                        <!-- Clients will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <div class="footer-column">
+                    <h3>SkillBridge</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Community</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Connect</h3>
+                    <ul>
+                        <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                        <li><a href="#"><i class="fab fa-linkedin"></i> LinkedIn</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 SkillBridge. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.firebasestorage.app",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c",
+            measurementId: "G-NLEPNN9FE9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // DOM Elements
+        const conversations = document.getElementById('conversations');
+        const noConversation = document.getElementById('noConversation');
+        const activeChat = document.getElementById('activeChat');
+        const chatHeader = document.getElementById('chatHeader');
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        const newMessageBtn = document.getElementById('newMessageBtn');
+        const newMessageModal = document.getElementById('newMessageModal');
+        const jobSearch = document.getElementById('jobSearch');
+        const clientSearch = document.getElementById('clientSearch');
+        const jobsList = document.getElementById('jobsList');
+        const clientsList = document.getElementById('clientsList');
+
+        // Current user and conversation
+        let currentUser = null;
+        let currentUserData = null;
+        let currentConversationId = null;
+        let unsubscribeMessages = null;
+
+        // Format date for messages
+        function formatMessageDate(date) {
+            if (!date) return '';
+            const d = new Date(date);
+            return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Format relative time for conversations
+        function formatRelativeTime(date) {
+            if (!date) return '';
+            const now = new Date();
+            const messageDate = new Date(date);
+            const diffInMinutes = Math.floor((now - messageDate) / (1000 * 60));
+            
+            if (diffInMinutes < 1) return 'Just now';
+            if (diffInMinutes < 60) return `${diffInMinutes} min ago`;
+            if (diffInMinutes < 1440) return `${Math.floor(diffInMinutes / 60)} hours ago`;
+            return messageDate.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+
+        // Load conversations
+        async function loadConversations() {
+            if (!currentUser) return;
+            
+            try {
+                // Get conversations where current user is a participant
+                const querySnapshot = await db.collection('conversations')
+                    .where('participants', 'array-contains', currentUser.uid)
+                    .orderBy('lastUpdated', 'desc')
+                    .get();
+                
+                conversations.innerHTML = '';
+                
+                if (querySnapshot.empty) {
+                    conversations.innerHTML = '<p style="padding: 20px; color: var(--gray);">No conversations yet</p>';
+                    return;
+                }
+                
+                querySnapshot.forEach(doc => {
+                    const conversation = doc.data();
+                    const otherParticipant = conversation.participants.find(p => p !== currentUser.uid);
+                    const isActive = doc.id === currentConversationId;
+                    
+                    const conversationItem = document.createElement('div');
+                    conversationItem.className = `conversation-item ${isActive ? 'active' : ''}`;
+                    conversationItem.innerHTML = `
+                        <div class="conversation-preview">
+                            <div class="conversation-avatar" style="background-image: url('${conversation.participantAvatars?.[otherParticipant] || 'https://via.placeholder.com/150'}')"></div>
+                            <div class="conversation-info">
+                                <div class="conversation-name">${conversation.participantNames?.[otherParticipant] || 'Unknown'}</div>
+                                <div class="conversation-last">${conversation.lastMessage || ''}</div>
+                            </div>
+                            <div class="conversation-time">${formatRelativeTime(conversation.lastUpdated?.toDate())}</div>
+                        </div>
+                    `;
+                    
+                    conversationItem.addEventListener('click', () => {
+                        openConversation(doc.id, conversation);
+                    });
+                    
+                    conversations.appendChild(conversationItem);
+                });
+                
+            } catch (error) {
+                console.error("Error loading conversations: ", error);
+                conversations.innerHTML = '<p style="padding: 20px; color: var(--danger);">Error loading conversations</p>';
+            }
+        }
+
+        // Open a conversation for a specific job
+        async function openJobConversation(jobId, participantId) {
+            try {
+                // Check if conversation already exists
+                const querySnapshot = await db.collection('conversations')
+                    .where('participants', 'array-contains', currentUser.uid)
+                    .where('jobId', '==', jobId)
+                    .limit(1)
+                    .get();
+                
+                if (!querySnapshot.empty) {
+                    // Existing conversation found
+                    const doc = querySnapshot.docs[0];
+                    openConversation(doc.id, doc.data());
+                    return;
+                }
+                
+                // Get job and participant details
+                const [jobDoc, participantDoc] = await Promise.all([
+                    db.collection('jobs').doc(jobId).get(),
+                    db.collection('users').doc(participantId).get()
+                ]);
+                
+                if (!jobDoc.exists || !participantDoc.exists) {
+                    throw new Error('Job or participant not found');
+                }
+                
+                const job = jobDoc.data();
+                const participant = participantDoc.data();
+                
+                // Create new conversation
+                const conversationData = {
+                    participants: [currentUser.uid, participantId],
+                    participantNames: {
+                        [currentUser.uid]: currentUserData?.displayName || 'You',
+                        [participantId]: participant.displayName || 'User'
+                    },
+                    participantAvatars: {
+                        [currentUser.uid]: currentUserData?.photoURL || 'https://via.placeholder.com/150',
+                        [participantId]: participant.photoURL || 'https://via.placeholder.com/150'
+                    },
+                    jobId: jobId,
+                    jobTitle: job.title,
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
+                    created: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                const conversationRef = await db.collection('conversations').add(conversationData);
+                
+                // Open the new conversation
+                openConversation(conversationRef.id, conversationData);
+                
+            } catch (error) {
+                console.error("Error opening job conversation: ", error);
+                alert('Error starting conversation: ' + error.message);
+            }
+        }
+
+        // Open a conversation
+        function openConversation(conversationId, conversationData) {
+            // Unsubscribe from previous conversation
+            if (unsubscribeMessages) {
+                unsubscribeMessages();
+            }
+            
+            currentConversationId = conversationId;
+            
+            // Update UI
+            noConversation.style.display = 'none';
+            activeChat.style.display = 'flex';
+            
+            // Set chat header
+            const otherParticipant = conversationData.participants.find(p => p !== currentUser.uid);
+            chatHeader.innerHTML = `
+                <div class="chat-header-avatar" style="background-image: url('${conversationData.participantAvatars?.[otherParticipant] || 'https://via.placeholder.com/150'}')"></div>
+                <div class="chat-header-info">
+                    <h3>${conversationData.participantNames?.[otherParticipant] || 'Unknown'}</h3>
+                    <p>${conversationData.jobTitle ? 'Job: ' + conversationData.jobTitle : ''}</p>
+                </div>
+            `;
+            
+            // Load messages
+            loadMessages(conversationId);
+            
+            // Reload conversations to update active state
+            loadConversations();
+        }
+
+        // Load messages for a conversation
+        function loadMessages(conversationId) {
+            chatMessages.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+            
+            unsubscribeMessages = db.collection('conversations')
+                .doc(conversationId)
+                .collection('messages')
+                .orderBy('timestamp', 'asc')
+                .onSnapshot(snapshot => {
+                    chatMessages.innerHTML = '';
+                    
+                    snapshot.forEach(doc => {
+                        const message = doc.data();
+                        const isSent = message.senderId === currentUser.uid;
+                        
+                        const messageElement = document.createElement('div');
+                        messageElement.className = `message ${isSent ? 'sent' : 'received'}`;
+                        messageElement.innerHTML = `
+                            <div>${message.text}</div>
+                            <div class="message-time">${formatMessageDate(message.timestamp?.toDate())}</div>
+                        `;
+                        
+                        chatMessages.appendChild(messageElement);
+                    });
+                    
+                    // Scroll to bottom
+                    if (chatMessages.lastElementChild) {
+                        chatMessages.lastElementChild.scrollIntoView();
+                    }
+                }, error => {
+                    console.error("Error loading messages: ", error);
+                    chatMessages.innerHTML = '<p style="padding: 20px; color: var(--danger);">Error loading messages</p>';
+                });
+        }
+
+        // Send a message
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !currentConversationId || !currentUser) return;
+            
+            try {
+                // Add message to subcollection
+                await db.collection('conversations')
+                    .doc(currentConversationId)
+                    .collection('messages')
+                    .add({
+                        text: text,
+                        senderId: currentUser.uid,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                
+                // Update conversation last message and timestamp
+                await db.collection('conversations')
+                    .doc(currentConversationId)
+                    .update({
+                        lastMessage: text,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                
+                // Clear input
+                messageInput.value = '';
+                
+            } catch (error) {
+                console.error("Error sending message: ", error);
+                alert('Error sending message: ' + error.message);
+            }
+        }
+
+        // Load jobs for the new message modal
+        async function loadJobsForMessaging() {
+            if (!currentUser) return;
+            
+            jobsList.innerHTML = '<div class="loading-item"><i class="fas fa-spinner fa-spin"></i> Loading jobs...</div>';
+            
+            try {
+                let query;
+                
+                if (currentUserData?.role === 'freelancer') {
+                    // For freelancers, show jobs they've been accepted for
+                    query = db.collection('applications')
+                        .where('freelancerId', '==', currentUser.uid)
+                        .where('status', '==', 'accepted')
+                        .orderBy('acceptedAt', 'desc');
+                } else {
+                    // For businesses, show their posted jobs
+                    query = db.collection('jobs')
+                        .where('businessId', '==', currentUser.uid)
+                        .orderBy('createdAt', 'desc');
+                }
+                
+                const snapshot = await query.get();
+                
+                if (snapshot.empty) {
+                    jobsList.innerHTML = '<div class="loading-item">No jobs found</div>';
+                    return;
+                }
+                
+                jobsList.innerHTML = '';
+                
+                // We'll need to get additional job details for freelancers
+                const jobsToShow = [];
+                
+                for (const doc of snapshot.docs) {
+                    if (currentUserData?.role === 'freelancer') {
+                        const application = doc.data();
+                        const jobDoc = await db.collection('jobs').doc(application.jobId).get();
+                        if (jobDoc.exists) {
+                            jobsToShow.push({
+                                id: jobDoc.id,
+                                ...jobDoc.data(),
+                                applicationId: doc.id
+                            });
+                        }
+                    } else {
+                        jobsToShow.push({
+                            id: doc.id,
+                            ...doc.data()
+                        });
+                    }
+                }
+                
+                jobsToShow.forEach(job => {
+                    const jobItem = document.createElement('div');
+                    jobItem.className = 'job-item';
+                    jobItem.innerHTML = `
+                        <h4>${job.title || 'Untitled Job'}</h4>
+                        <p>${job.description ? job.description.substring(0, 100) + '...' : 'No description'}</p>
+                    `;
+                    
+                    jobItem.addEventListener('click', () => {
+                        if (currentUserData?.role === 'freelancer') {
+                            // Freelancer messaging the business
+                            openJobConversation(job.id, job.businessId);
+                        } else {
+                            // Business needs to select which freelancer to message
+                            loadAcceptedFreelancers(job.id);
+                        }
+                        
+                        newMessageModal.style.display = 'none';
+                    });
+                    
+                    jobsList.appendChild(jobItem);
+                });
+                
+            } catch (error) {
+                console.error("Error loading jobs: ", error);
+                jobsList.innerHTML = '<div class="loading-item">Error loading jobs</div>';
+            }
+        }
+
+        // Load clients/freelancers for the new message modal
+        async function loadClientsForMessaging() {
+            if (!currentUser || currentUserData?.role !== 'business') {
+                clientsList.innerHTML = '<div class="loading-item">Only businesses can message freelancers directly</div>';
+                return;
+            }
+            
+            clientsList.innerHTML = '<div class="loading-item"><i class="fas fa-spinner fa-spin"></i> Loading freelancers...</div>';
+            
+            try {
+                // Get freelancers who have been accepted to any of the business's jobs
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', currentUser.uid)
+                    .get();
+                
+                if (jobsSnapshot.empty) {
+                    clientsList.innerHTML = '<div class="loading-item">No jobs posted yet</div>';
+                    return;
+                }
+                
+                const jobIds = jobsSnapshot.docs.map(doc => doc.id);
+                const applicationsSnapshot = await db.collection('applications')
+                    .where('jobId', 'in', jobIds)
+                    .where('status', '==', 'accepted')
+                    .get();
+                
+                if (applicationsSnapshot.empty) {
+                    clientsList.innerHTML = '<div class="loading-item">No accepted freelancers yet</div>';
+                    return;
+                }
+                
+                // Get unique freelancer IDs
+                const freelancerIds = [...new Set(applicationsSnapshot.docs.map(doc => doc.data().freelancerId))];
+                
+                // Get freelancer details
+                clientsList.innerHTML = '';
+                
+                for (const freelancerId of freelancerIds) {
+                    const freelancerDoc = await db.collection('users').doc(freelancerId).get();
+                    if (freelancerDoc.exists) {
+                        const freelancer = freelancerDoc.data();
+                        
+                        const clientItem = document.createElement('div');
+                        clientItem.className = 'client-item';
+                        clientItem.innerHTML = `
+                            <div class="client-row">
+                                <div class="client-avatar" style="background-image: url('${freelancer.photoURL || 'https://via.placeholder.com/150'}')"></div>
+                                <div class="client-info">
+                                    <h4>${freelancer.displayName || 'Unknown Freelancer'}</h4>
+                                    <p>${freelancer.skills?.join(', ') || 'No skills listed'}</p>
+                                </div>
+                            </div>
+                        `;
+                        
+                        clientItem.addEventListener('click', async () => {
+                            // For business messaging a freelancer, we need to find a job they're connected through
+                            const applicationSnapshot = await db.collection('applications')
+                                .where('freelancerId', '==', freelancerId)
+                                .where('businessId', '==', currentUser.uid)
+                                .where('status', '==', 'accepted')
+                                .limit(1)
+                                .get();
+                            
+                            if (!applicationSnapshot.empty) {
+                                const application = applicationSnapshot.docs[0].data();
+                                openJobConversation(application.jobId, freelancerId);
+                            } else {
+                                alert('No accepted job found with this freelancer');
+                            }
+                            
+                            newMessageModal.style.display = 'none';
+                        });
+                        
+                        clientsList.appendChild(clientItem);
+                    }
+                }
+                
+            } catch (error) {
+                console.error("Error loading clients: ", error);
+                clientsList.innerHTML = '<div class="loading-item">Error loading freelancers</div>';
+            }
+        }
+
+        // Load accepted freelancers for a specific job
+        async function loadAcceptedFreelancers(jobId) {
+            newMessageModal.style.display = 'none';
+            
+            // Create a new modal for selecting freelancers
+            const freelancerModal = document.createElement('div');
+            freelancerModal.className = 'modal';
+            freelancerModal.innerHTML = `
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h3>Select Freelancer</h3>
+                        <button class="close-modal">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="search-box">
+                            <input type="text" id="freelancerSearch" placeholder="Search freelancers...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="freelancers-list" id="freelancersList">
+                            <div class="loading-item"><i class="fas fa-spinner fa-spin"></i> Loading freelancers...</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(freelancerModal);
+            
+            const closeModal = freelancerModal.querySelector('.close-modal');
+            const freelancersList = freelancerModal.querySelector('#freelancersList');
+            
+            closeModal.addEventListener('click', () => {
+                document.body.removeChild(freelancerModal);
+            });
+            
+            try {
+                // Get accepted applications for this job
+                const snapshot = await db.collection('applications')
+                    .where('jobId', '==', jobId)
+                    .where('status', '==', 'accepted')
+                    .get();
+                
+                if (snapshot.empty) {
+                    freelancersList.innerHTML = '<div class="loading-item">No accepted freelancers for this job</div>';
+                    return;
+                }
+                
+                freelancersList.innerHTML = '';
+                
+                for (const doc of snapshot.docs) {
+                    const application = doc.data();
+                    const freelancerDoc = await db.collection('users').doc(application.freelancerId).get();
+                    
+                    if (freelancerDoc.exists) {
+                        const freelancer = freelancerDoc.data();
+                        
+                        const freelancerItem = document.createElement('div');
+                        freelancerItem.className = 'client-item';
+                        freelancerItem.innerHTML = `
+                            <div class="client-row">
+                                <div class="client-avatar" style="background-image: url('${freelancer.photoURL || 'https://via.placeholder.com/150'}')"></div>
+                                <div class="client-info">
+                                    <h4>${freelancer.displayName || 'Unknown Freelancer'}</h4>
+                                    <p>Bid: $${application.bidAmount} • Timeline: ${application.timeline} days</p>
+                                </div>
+                            </div>
+                        `;
+                        
+                        freelancerItem.addEventListener('click', () => {
+                            openJobConversation(jobId, application.freelancerId);
+                            document.body.removeChild(freelancerModal);
+                        });
+                        
+                        freelancersList.appendChild(freelancerItem);
+                    }
+                }
+                
+            } catch (error) {
+                console.error("Error loading freelancers: ", error);
+                freelancersList.innerHTML = '<div class="loading-item">Error loading freelancers</div>';
+            }
+        }
+
+        // Filter list items based on search input
+        function filterListItems(list, term) {
+            const items = list.querySelectorAll('.job-item, .client-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Debounce helper function
+        function debounce(func, wait) {
+            let timeout;
+            return function() {
+                const context = this, args = arguments;
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(context, args), wait);
+            };
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            auth.onAuthStateChanged(async user => {
+                currentUser = user;
+                if (user) {
+                    // Load user data
+                    const userDoc = await db.collection('users').doc(user.uid).get();
+                    if (userDoc.exists) {
+                        currentUserData = userDoc.data();
+                    }
+                    
+                    loadConversations();
+                    
+                    // Check for jobId and clientId in URL
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const jobId = urlParams.get('jobId');
+                    const clientId = urlParams.get('clientId');
+                    
+                    if (jobId && clientId) {
+                        await openJobConversation(jobId, clientId);
+                    }
+                } else {
+                    window.location.href = 'login.html?redirect=messages.html';
+                }
+            });
+            
+            // Event listeners
+            sendMessageBtn.addEventListener('click', sendMessage);
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            newMessageBtn.addEventListener('click', () => {
+                newMessageModal.style.display = 'flex';
+                loadJobsForMessaging();
+                
+                // Reset tabs
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelector('.tab-btn[data-tab="jobs"]').classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                document.getElementById('jobs-tab').classList.add('active');
+            });
+            
+            // Tab switching functionality
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tab = btn.getAttribute('data-tab');
+                    
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                    document.getElementById(`${tab}-tab`).classList.add('active');
+                    
+                    if (tab === 'jobs') {
+                        loadJobsForMessaging();
+                    } else {
+                        loadClientsForMessaging();
+                    }
+                });
+            });
+            
+            // Search functionality
+            jobSearch.addEventListener('input', debounce(() => {
+                const term = jobSearch.value.toLowerCase();
+                filterListItems(jobsList, term);
+            }, 300));
+            
+            clientSearch.addEventListener('input', debounce(() => {
+                const term = clientSearch.value.toLowerCase();
+                filterListItems(clientsList, term);
+            }, 300));
+            
+            // Close modal when clicking outside
+            newMessageModal.addEventListener('click', (e) => {
+                if (e.target === newMessageModal) {
+                    newMessageModal.style.display = 'none';
+                }
+            });
+            
+            // Close modal with escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && newMessageModal.style.display === 'flex') {
+                    newMessageModal.style.display = 'none';
+                }
+            });
+            
+            // Close modal button
+            document.querySelector('.close-modal')?.addEventListener('click', () => {
+                newMessageModal.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

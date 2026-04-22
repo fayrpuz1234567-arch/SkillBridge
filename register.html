@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Account | SkillBridge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+       <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .auth-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--dark-color);
+        }
+        
+        .role-selection {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0 30px;
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .role-option {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: white;
+        }
+        
+        .role-option:not(:last-child) {
+            border-right: 1px solid #ddd;
+        }
+        
+        .role-option.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .role-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .password-container {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+        
+        .password-strength {
+            height: 5px;
+            background-color: #eee;
+            margin-top: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background-color 0.3s;
+        }
+        
+        .form-group.checkbox {
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-group.checkbox input {
+            width: auto;
+            margin-right: 10px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            margin-top: 10px;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-primary:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .auth-links {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .auth-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+        
+        .social-login {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .social-login p {
+            margin-bottom: 15px;
+            color: var(--gray-color);
+            position: relative;
+        }
+        
+        .social-login p:before,
+        .social-login p:after {
+            content: "";
+            position: absolute;
+            height: 1px;
+            width: 30%;
+            background-color: #ddd;
+            top: 50%;
+        }
+        
+        .social-login p:before {
+            left: 0;
+        }
+        
+        .social-login p:after {
+            right: 0;
+        }
+        
+        .social-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .social-btn {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .social-btn:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .social-btn img {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+        
+        .error-message {
+            color: var(--danger-color);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        
+        .business-fields,
+        .freelancer-fields {
+            display: none;
+        }
+        
+        .business-fields.show,
+        .freelancer-fields.show {
+            display: block;
+        }
+        
+        @media (max-width: 576px) {
+            .auth-card {
+                padding: 30px 20px;
+            }
+            
+            .role-selection {
+                flex-direction: column;
+                border-radius: 5px;
+            }
+            
+            .role-option:not(:last-child) {
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+            
+            .social-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Create New Account</h1>
+            
+            <div class="role-selection">
+                <div class="role-option active" data-role="freelancer">
+                    <div class="role-icon"><i class="fas fa-laptop-code"></i></div>
+                    <div>Freelancer</div>
+                </div>
+                <div class="role-option" data-role="business">
+                    <div class="role-icon"><i class="fas fa-building"></i></div>
+                    <div>Business</div>
+                </div>
+            </div>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-container">
+                        <input type="password" id="password" required minlength="6">
+                        <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" required>
+                    <div id="passwordMatchError"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" required>
+                </div>
+                
+                <div class="freelancer-fields show">
+                    <div class="form-group">
+                        <label for="specialty">Primary Specialty</label>
+                        <input type="text" id="specialty" placeholder="e.g. Graphic Designer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma separated)</label>
+                        <textarea id="skills" rows="3" placeholder="e.g. Photoshop, HTML"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hourlyRate">Hourly Rate ($)</label>
+                        <input type="number" id="hourlyRate" min="5" value="15">
+                    </div>
+                </div>
+                
+                <div class="business-fields">
+                    <div class="form-group">
+                        <label for="companyName">Company Name</label>
+                        <input type="text" id="companyName">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="businessType">Industry</label>
+                        <select id="businessType">
+                            <option value="">Select Industry</option>
+                            <option value="tech">Technology</option>
+                            <option value="design">Design</option>
+                            <option value="marketing">Marketing</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="termsAgreement" required>
+                    <label for="termsAgreement">I agree to the Terms and Privacy Policy</label>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="registerBtn">Create Account</button>
+                <div id="formError"></div>
+            </form>
+            
+            <div class="auth-links">
+                <span>Already have an account? <a href="login.html">Sign In</a></span>
+            </div>
+            
+            <div class="social-login">
+                <p>Or sign up with</p>
+                <div class="social-buttons">
+                    <button class="social-btn" id="googleSignUp">
+                        <i class="fab fa-google"></i> Google
+                    </button>
+                    <button class="social-btn" id="facebookSignUp">
+                        <i class="fab fa-facebook-f"></i> Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.firebasestorage.app",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // DOM elements
+        const registerForm = document.getElementById('registerForm');
+        const registerBtn = document.getElementById('registerBtn');
+        const formError = document.getElementById('formError');
+        const passwordMatchError = document.getElementById('passwordMatchError');
+
+        // Handle role selection
+        let selectedRole = 'freelancer';
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', () => {
+                document.querySelectorAll('.role-option').forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                selectedRole = option.dataset.role;
+                
+                document.querySelector('.freelancer-fields').classList.toggle('show', selectedRole === 'freelancer');
+                document.querySelector('.business-fields').classList.toggle('show', selectedRole === 'business');
+            });
+        });
+
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Password confirmation check
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            if (this.value !== password) {
+                passwordMatchError.textContent = 'Passwords do not match';
+                passwordMatchError.style.color = 'red';
+            } else {
+                passwordMatchError.textContent = '';
+            }
+        });
+
+        // Handle form submission
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            formError.textContent = '';
+            
+            // Get form values
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const phone = document.getElementById('phone').value;
+            const termsAgreed = document.getElementById('termsAgreement').checked;
+            
+            // Validate form
+            if (!termsAgreed) {
+                showError('You must agree to the terms and conditions');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+            
+            try {
+                // Disable button and show loading
+                registerBtn.disabled = true;
+                registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+                
+                // Create user account
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Update user profile
+                await user.updateProfile({
+                    displayName: fullName
+                });
+                
+                // Prepare user data
+                const userData = {
+                    uid: user.uid,
+                    displayName: fullName,
+                    email: email,
+                    phone: phone,
+                    role: selectedRole,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    emailVerified: false,
+                    status: 'active'
+                };
+                
+                // Add role-specific data
+                if (selectedRole === 'freelancer') {
+                    userData.specialty = document.getElementById('specialty').value;
+                    userData.skills = document.getElementById('skills').value
+                        .split(',')
+                        .map(skill => skill.trim())
+                        .filter(skill => skill.length > 0);
+                    userData.hourlyRate = parseFloat(document.getElementById('hourlyRate').value);
+                } else {
+                    userData.companyName = document.getElementById('companyName').value;
+                    userData.businessType = document.getElementById('businessType').value;
+                }
+                
+                // Save to Firestore
+                await db.collection('users').doc(user.uid).set(userData);
+                
+                // Send verification email
+                await user.sendEmailVerification({
+                    url: window.location.origin + '/dashboard.html'
+                });
+                
+                // Show success and redirect
+                alert('Account created successfully! Please check your email to verify your account.');
+                window.location.href = 'dashboard.html';
+                
+            } catch (error) {
+                console.error("Registration error:", error);
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Create Account';
+                
+                // Handle specific errors
+                let errorMessage = 'An error occurred during registration';
+                
+                switch(error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'Email is already registered';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Invalid email address';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'Password should be at least 6 characters';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        errorMessage = 'Email/password accounts are not enabled';
+                        break;
+                    case 'auth/unauthorized-continue-uri':
+                        errorMessage = 'Please add your domain to Firebase authorized domains';
+                        break;
+                }
+                
+                showError(errorMessage);
+            }
+        });
+
+        // Google sign up
+        document.getElementById('googleSignUp').addEventListener('click', async () => {
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                const result = await auth.signInWithPopup(provider);
+                const user = result.user;
+                
+                // Check if new user
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (!userDoc.exists) {
+                    const userData = {
+                        uid: user.uid,
+                        displayName: user.displayName,
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        role: selectedRole,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        emailVerified: true,
+                        provider: 'google',
+                        status: 'active'
+                    };
+                    
+                    if (selectedRole === 'business') {
+                        userData.companyName = user.displayName;
+                    }
+                    
+                    await db.collection('users').doc(user.uid).set(userData);
+                }
+                
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                console.error("Google sign up error:", error);
+                showError('Failed to sign up with Google');
+            }
+        });
+
+        // Facebook sign up
+        document.getElementById('facebookSignUp').addEventListener('click', async () => {
+            try {
+                const provider = new firebase.auth.FacebookAuthProvider();
+                const result = await auth.signInWithPopup(provider);
+                const user = result.user;
+                
+                // Check if new user
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (!userDoc.exists) {
+                    const userData = {
+                        uid: user.uid,
+                        displayName: user.displayName,
+                        email: user.email,
+                        photoURL: user.photoURL,
+                        role: selectedRole,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        emailVerified: true,
+                        provider: 'facebook',
+                        status: 'active'
+                    };
+                    
+                    if (selectedRole === 'business') {
+                        userData.companyName = user.displayName;
+                    }
+                    
+                    await db.collection('users').doc(user.uid).set(userData);
+                }
+                
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                console.error("Facebook sign up error:", error);
+                showError('Failed to sign up with Facebook');
+            }
+        });
+
+        // Helper function to show errors
+        function showError(message) {
+            formError.textContent = message;
+            formError.style.color = 'red';
+            formError.style.marginTop = '10px';
+            formError.style.textAlign = 'center';
+        }
+    </script>
+</body>
+</html>

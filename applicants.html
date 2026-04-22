@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Applicants | SkillBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3a0ca3;
+        --accent-color: #4895ef;
+        --light-color: #f8f9fa;
+        --dark-color: #212529;
+        --success-color: #4cc9f0;
+        --warning-color: #f8961e;
+        --danger-color: #f72585;
+        --border-radius: 16px;
+        --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        --gradient-accent: linear-gradient(135deg, var(--accent-color), var(--success-color));
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background-color: #f5f7fa;
+        color: var(--dark-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    .top-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: white;
+        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2rem;
+        z-index: 1000;
+    }
+
+    .top-navbar .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .top-navbar .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    .top-navbar .user-menu {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .top-navbar .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 2px solid var(--primary-color);
+    }
+
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        position: relative;
+        padding-top: 60px;
+    }
+
+    /* Stylish Sidebar */
+    .dashboard-sidebar {
+        width: 300px;
+        background: linear-gradient(135deg, rgba(58, 12, 163, 0.9) 0%, rgba(67, 97, 238, 0.9) 100%);
+        color: white;
+        padding: 2rem 1.5rem;
+        position: fixed;
+        height: calc(100vh - 60px);
+        top: 60px;
+        transition: var(--transition);
+        z-index: 100;
+        box-shadow: 10px 0 50px rgba(0, 0, 0, 0.2);
+        overflow-y: auto;
+    }
+
+    .sidebar-profile {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        background: rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        margin: 0 auto 1.2rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transition: var(--transition);
+    }
+
+    .sidebar-nav ul {
+        list-style: none;
+    }
+
+    .sidebar-nav li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--border-radius);
+    }
+
+    .sidebar-nav a {
+        display: flex;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        text-decoration: none;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-nav a:hover, .sidebar-nav .active a {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        transform: translateX(10px);
+    }
+
+    .sidebar-nav i {
+        margin-right: 10px;
+        font-size: 1.2rem;
+        width: 24px;
+        text-align: center;
+    }
+
+    /* Main Content */
+    .dashboard-main {
+        margin-left: 300px;
+        padding: 2rem;
+        background-color: #f5f7fa;
+        min-height: 100vh;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        color: var(--dark-color);
+        font-weight: 700;
+        position: relative;
+        display: inline-block;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.9rem 1.8rem;
+        border-radius: var(--border-radius);
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: var(--transition);
+        cursor: pointer;
+        border: none;
+        gap: 10px;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: 0 5px 20px rgba(67, 97, 238, 0.3);
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+        transform: translateY(-5px);
+    }
+
+    .btn-outline {
+        background-color: white;
+        color: var(--primary-color);
+        border: 1px solid rgba(67, 97, 238, 0.2);
+        font-size: 0.9rem;
+        padding: 0.6rem 1.2rem;
+    }
+
+    .btn-outline:hover {
+        background-color: var(--primary-color);
+        color: white;
+        border-color: var(--primary-color);
+    }
+
+    /* Dashboard Sections */
+    .dashboard-section {
+        background: white;
+        padding: 2.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        margin-bottom: 3rem;
+    }
+
+    .dashboard-section h2 {
+        font-size: 1.6rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        color: var(--secondary-color);
+        font-weight: 600;
+    }
+
+    /* Applicant Cards */
+    .applicants-filters {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .filter-group label {
+        font-weight: 500;
+        color: var(--dark-color);
+    }
+
+    .filter-group select {
+        padding: 0.7rem 1rem;
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        background: white;
+        min-width: 200px;
+    }
+
+    .applicant-card {
+        padding: 1.8rem;
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        transition: var(--transition);
+        background: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .applicant-card:hover {
+        border-color: rgba(67, 97, 238, 0.2);
+        box-shadow: 0 10px 25px rgba(67, 97, 238, 0.1);
+        transform: translateY(-5px);
+    }
+
+    .applicant-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .applicant-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background-size: cover;
+        background-position: center;
+        border: 3px solid rgba(67, 97, 238, 0.1);
+    }
+
+    .applicant-info h3 {
+        font-size: 1.3rem;
+        margin-bottom: 0.5rem;
+        color: var(--dark-color);
+    }
+
+    .applicant-info p {
+        color: #6c757d;
+        margin-bottom: 0.5rem;
+    }
+
+    .applicant-meta {
+        display: flex;
+        gap: 1.5rem;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .applicant-details {
+        margin-bottom: 1.5rem;
+    }
+
+    .applicant-proposal h4 {
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+        color: var(--dark-color);
+    }
+
+    .applicant-proposal p {
+        color: #6c757d;
+        line-height: 1.7;
+    }
+
+    .applicant-offer {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1.5rem;
+    }
+
+    .offer-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .offer-item span {
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+    .offer-item strong {
+        font-size: 1.1rem;
+        color: var(--primary-color);
+        margin-top: 0.3rem;
+    }
+
+    .applicant-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .applicant-status-select {
+        padding: 0.7rem 1rem;
+        border-radius: var(--border-radius);
+        border: 1px solid #ddd;
+        background-color: white;
+        min-width: 150px;
+    }
+
+    .applicant-status-select.pending {
+        border-color: var(--warning-color);
+    }
+
+    .applicant-status-select.accepted {
+        border-color: var(--success-color);
+        color: var(--success-color);
+    }
+
+    .applicant-status-select.rejected {
+        border-color: var(--danger-color);
+        color: var(--danger-color);
+    }
+
+    .message-btn {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+    }
+
+    .message-btn:hover {
+        background-color: var(--secondary-color);
+    }
+
+    /* Review Project Button */
+    .review-project-btn {
+        background-color: var(--success-color);
+        color: white;
+        border: none;
+        padding: 0.7rem 1.5rem;
+        border-radius: var(--border-radius);
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .review-project-btn:hover {
+        background-color: #3aa8d8;
+    }
+
+    .review-project-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .dashboard-sidebar {
+            transform: translateX(-100%);
+            width: 280px;
+        }
+
+        .dashboard-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+            padding: 2rem;
+        }
+        
+        .top-navbar .mobile-menu-btn {
+            display: block;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .applicants-filters {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .applicant-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .applicant-offer {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .applicant-actions {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .top-navbar {
+            padding: 0 1rem;
+        }
+    }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="top-navbar">
+        <div class="logo">SkillBridge</div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="user-menu">
+            <div class="user-avatar" id="topUserAvatar"></div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-profile">
+                <div class="avatar" id="userAvatar"></div>
+                <h3 id="userName">Loading...</h3>
+                <p id="userCompany"></p>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="post-job.html"><i class="fas fa-plus-circle"></i> Post a Job</a></li>
+                    <li class="active"><a href="applicants.html"><i class="fas fa-users"></i> Applicants</a></li>
+                    <li><a href="messages.html"><i class="fas fa-envelope"></i> Messages</a></li>
+                    <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <main class="dashboard-main">
+            <header class="dashboard-header">
+                <h1 id="pageTitle">Job Applicants</h1>
+                <div class="header-actions">
+                    <a href="dashboard.html" class="btn-outline">Back to Dashboard</a>
+                </div>
+            </header>
+            
+            <div class="dashboard-section">
+                <div class="applicants-filters">
+                    <div class="filter-group">
+                        <label for="jobFilter">Filter by Job:</label>
+                        <select id="jobFilter">
+                            <option value="">All Jobs</option>
+                            <!-- Will be populated by JavaScript -->
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="statusFilter">Filter by Status:</label>
+                        <select id="statusFilter">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="applicants-list" id="applicantsList">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbboQCm6iP3cD-6b8piHRsp1PG4MP7WqQ",
+            authDomain: "skillbridge-e990b.firebaseapp.com",
+            projectId: "skillbridge-e990b",
+            storageBucket: "skillbridge-e990b.appspot.com",
+            messagingSenderId: "875573627925",
+            appId: "1:875573627925:web:01e5bbdc8022bc18b4121c",
+            measurementId: "G-NLEPNN9FE9"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // DOM elements
+        const userNameEl = document.getElementById('userName');
+        const userCompanyEl = document.getElementById('userCompany');
+        const userAvatarEl = document.getElementById('userAvatar');
+        const topUserAvatarEl = document.getElementById('topUserAvatar');
+        const pageTitleEl = document.getElementById('pageTitle');
+        const jobFilterEl = document.getElementById('jobFilter');
+        const statusFilterEl = document.getElementById('statusFilter');
+        const applicantsListEl = document.getElementById('applicantsList');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.querySelector('.dashboard-sidebar');
+
+        // Toggle mobile menu
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Check authentication state
+        let currentUser = null;
+        let currentJobId = null;
+        
+        // Get job ID from URL if exists
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('jobId')) {
+            currentJobId = urlParams.get('jobId');
+        }
+        
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            try {
+                // Load user data from Firestore
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                
+                if (!userDoc.exists || userDoc.data().role !== 'business') {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                currentUser = user;
+                const userData = userDoc.data();
+                
+                // Display user info
+                userNameEl.textContent = userData.displayName || 'Business User';
+                userCompanyEl.textContent = userData.companyName || '';
+                const avatarUrl = userData.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png';
+                userAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                topUserAvatarEl.style.backgroundImage = `url('${avatarUrl}')`;
+                
+                // Load jobs for filter
+                await loadJobs();
+                
+                // Load applicants
+                await loadApplicants();
+                
+                // Set up filter event listeners
+                jobFilterEl.addEventListener('change', () => {
+                    currentJobId = jobFilterEl.value;
+                    loadApplicants();
+                });
+                
+                statusFilterEl.addEventListener('change', loadApplicants);
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                alert('Error loading dashboard data');
+            }
+        });
+
+        // Load jobs for filter dropdown
+        async function loadJobs() {
+            try {
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('businessId', '==', currentUser.uid)
+                    .get();
+                
+                jobFilterEl.innerHTML = '<option value="">All Jobs</option>';
+                
+                jobsSnapshot.forEach(doc => {
+                    const job = doc.data();
+                    jobFilterEl.innerHTML += `<option value="${doc.id}" ${doc.id === currentJobId ? 'selected' : ''}>${job.title}</option>`;
+                });
+                
+                // Update page title if viewing specific job
+                if (currentJobId) {
+                    const jobDoc = await db.collection('jobs').doc(currentJobId).get();
+                    if (jobDoc.exists) {
+                        pageTitleEl.textContent = `Applicants for "${jobDoc.data().title}"`;
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                alert('Error loading jobs');
+            }
+        }
+
+        // Load applicants based on filters
+        async function loadApplicants() {
+            try {
+                applicantsListEl.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> Loading applicants...</div>';
+                
+                let query = db.collection('applications');
+                
+                // Filter by job if selected
+                if (currentJobId) {
+                    query = query.where('jobId', '==', currentJobId);
+                } else {
+                    query = query.where('businessId', '==', currentUser.uid);
+                }
+                
+                // Filter by status if selected
+                const statusFilter = statusFilterEl.value;
+                if (statusFilter) {
+                    query = query.where('status', '==', statusFilter);
+                }
+                
+                // Order by application date
+                query = query.orderBy('appliedAt', 'desc');
+                
+                const snapshot = await query.get();
+                applicantsListEl.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    applicantsListEl.innerHTML = '<div class="empty-state"><i class="fas fa-users-slash"></i><p>No applicants match your criteria</p></div>';
+                    return;
+                }
+                
+                // Get additional data for each applicant
+                const freelancerIds = snapshot.docs.map(doc => doc.data().freelancerId);
+                const freelancersSnapshot = await db.collection('users')
+                    .where(firebase.firestore.FieldPath.documentId(), 'in', freelancerIds)
+                    .get();
+                
+                const freelancersData = {};
+                freelancersSnapshot.forEach(doc => {
+                    freelancersData[doc.id] = doc.data();
+                });
+                
+                // Get job titles
+                const jobIds = snapshot.docs.map(doc => doc.data().jobId);
+                const jobsSnapshot = await db.collection('jobs')
+                    .where(firebase.firestore.FieldPath.documentId(), 'in', jobIds)
+                    .get();
+                
+                const jobsData = {};
+                jobsSnapshot.forEach(doc => {
+                    jobsData[doc.id] = doc.data();
+                });
+                
+                // Display applicants
+                snapshot.forEach(doc => {
+                    const application = doc.data();
+                    const freelancer = freelancersData[application.freelancerId];
+                    const job = jobsData[application.jobId];
+                    
+                    if (freelancer && job) {
+                        const applicantElement = document.createElement('div');
+                        applicantElement.className = 'applicant-card';
+                        applicantElement.innerHTML = `
+                            <div class="applicant-header">
+                                <div class="applicant-avatar" style="background-image: url('${freelancer.photoURL || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'}')"></div>
+                                <div class="applicant-info">
+                                    <h3>${freelancer.displayName}</h3>
+                                    <p>${freelancer.specialty || 'Freelancer'}</p>
+                                    <div class="applicant-meta">
+                                        <span>Applied for: ${job.title}</span>
+                                        <span>${formatDate(application.appliedAt)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="applicant-details">
+                                <div class="applicant-proposal">
+                                    <h4>Cover Letter:</h4>
+                                    <p>${application.proposal || 'No cover letter provided'}</p>
+                                </div>
+                                
+                                <div class="applicant-offer">
+                                    <div class="offer-item">
+                                        <span>Bid Amount:</span>
+                                        <strong>$${application.bidAmount}</strong>
+                                    </div>
+                                    <div class="offer-item">
+                                        <span>Timeline:</span>
+                                        <strong>${application.timeline} days</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="applicant-actions">
+                                <select class="applicant-status-select ${application.status}" data-application-id="${doc.id}" value="${application.status}">
+                                    <option value="pending" ${application.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="accepted" ${application.status === 'accepted' ? 'selected' : ''}>Accepted</option>
+                                    <option value="rejected" ${application.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                                </select>
+                                
+                                <button class="message-btn" data-freelancer-id="${application.freelancerId}" data-job-id="${application.jobId}">
+                                    <i class="fas fa-envelope"></i> Message
+                                </button>
+                                
+                                <a href="profile.html?id=${application.freelancerId}" class="btn-outline" target="_blank">
+                                    <i class="fas fa-user"></i> View Profile
+                                </a>
+                                
+                                ${application.projectId ? `
+                                <a href="review-delivery.html?projectId=${application.projectId}" class="review-project-btn">
+                                    <i class="fas fa-clipboard-check"></i> Review Project
+                                </a>
+                                ` : ''}
+                            </div>
+                        `;
+                        
+                        applicantsListEl.appendChild(applicantElement);
+                    }
+                });
+                
+                // Add event listeners for status changes
+                document.querySelectorAll('.applicant-status-select').forEach(select => {
+                    select.addEventListener('change', async (e) => {
+                        const applicationId = e.target.getAttribute('data-application-id');
+                        const newStatus = e.target.value;
+                        
+                        try {
+                            // For accepted applications, create a project first
+                            if (newStatus === 'accepted') {
+                                const applicationDoc = await db.collection('applications').doc(applicationId).get();
+                                const applicationData = applicationDoc.data();
+                                
+                                // Create new project
+                                const projectRef = await db.collection('projects').add({
+                                    jobId: applicationData.jobId,
+                                    freelancerId: applicationData.freelancerId,
+                                    businessId: currentUser.uid,
+                                    bidAmount: applicationData.bidAmount,
+                                    timeline: applicationData.timeline,
+                                    status: 'active',
+                                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                                    startedAt: firebase.firestore.FieldValue.serverTimestamp()
+                                });
+                                
+                                // Update application with projectId and status
+                                await db.collection('applications').doc(applicationId).update({
+                                    status: newStatus,
+                                    projectId: projectRef.id
+                                });
+                                
+                                // Update job status to "in progress"
+                                await db.collection('jobs').doc(applicationData.jobId).update({
+                                    status: 'in-progress'
+                                });
+                                
+                                // Refresh the list to show the new Review Project button
+                                loadApplicants();
+                                
+                                alert('Applicant accepted and project created successfully!');
+                            } else {
+                                // For other status changes (pending/rejected)
+                                await db.collection('applications').doc(applicationId).update({
+                                    status: newStatus
+                                });
+                                
+                                e.target.className = `applicant-status-select ${newStatus}`;
+                            }
+                        } catch (error) {
+                            alert(`Error updating status: ${error.message}`);
+                            console.error(error);
+                        }
+                    });
+                });
+                
+                // Add event listeners for message buttons
+                document.querySelectorAll('.message-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const freelancerId = e.target.getAttribute('data-freelancer-id');
+                        const jobId = e.target.getAttribute('data-job-id');
+                        
+                        // In a real app, this would open a chat/messaging interface
+                        alert(`Messaging feature would open for freelancer ID: ${freelancerId} regarding job ID: ${jobId}`);
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Error loading applicants:', error);
+                applicantsListEl.innerHTML = '<div class="error-state"><i class="fas fa-exclamation-circle"></i><p>Error loading applicants</p></div>';
+            }
+        }
+        
+        // Format date for display
+        function formatDate(timestamp) {
+            if (!timestamp) return '';
+            const date = timestamp.toDate();
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Logout function
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                window.location.href = 'index.html';
+            }).catch(error => {
+                console.error('Logout error:', error);
+                alert('Error during logout');
+            });
+        });
+    </script>
+</body>
+</html>
